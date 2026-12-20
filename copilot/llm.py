@@ -62,13 +62,12 @@ def extract_offer(shop: Shop, request_text: str) -> Offer:
             conditions=None,
         )
     user = f"Commerce : {shop.model_dump_json()}\nDemande : {request_text}"
-    for _ in range(2):  # une relance si le JSON est invalide
+    for attempt in range(2):  # une relance si le JSON est invalide
         try:
             return Offer(**_parse_json(_chat(_load_prompt(EXTRACT_PROMPT), user)))
-        except Exception:
-            continue
+        except Exception as e:
+            print(f"[LLM] extraction, essai {attempt + 1} échoué : {e}")
     return Offer()  # tout « à compléter » plutôt que d'inventer
-
 
 def write_texts(shop: Shop, offer: Offer) -> Texts:
     """Offre validée -> textes de publication FR / AR / derja."""
