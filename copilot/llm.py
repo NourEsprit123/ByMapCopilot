@@ -2,7 +2,9 @@
 import json
 import os
 import re
+import time
 from pathlib import Path
+
 
 import requests
 from dotenv import load_dotenv
@@ -12,7 +14,7 @@ from .schema import Offer, Texts, Shop
 load_dotenv()
 
 PROMPTS_DIR = Path(__file__).parent.parent / "prompts"
-EXTRACT_PROMPT = "extract_v1.txt"
+EXTRACT_PROMPT = "extract_v2.txt"
 WRITE_PROMPT = "write_v1.txt"
 
 
@@ -62,11 +64,12 @@ def extract_offer(shop: Shop, request_text: str) -> Offer:
             conditions=None,
         )
     user = f"Commerce : {shop.model_dump_json()}\nDemande : {request_text}"
-    for attempt in range(2):  # une relance si le JSON est invalide
+    for attempt in range(3):  # une relance si le JSON est invalide
         try:
             return Offer(**_parse_json(_chat(_load_prompt(EXTRACT_PROMPT), user)))
         except Exception as e:
             print(f"[LLM] extraction, essai {attempt + 1} échoué : {e}")
+            time.sleep(2 * (attempt + 1))
     return Offer()  # tout « à compléter » plutôt que d'inventer
 
 def write_texts(shop: Shop, offer: Offer) -> Texts:
