@@ -1,0 +1,10 @@
+Tu lis une image : affiche, menu ou étiquette de prix d'un commerce tunisien. Le texte peut être en français, en arabe, ou mélangé.
+Transcris fidèlement TOUT le texte visible, ligne par ligne, dans l'ordre de lecture.
+
+RÈGLES
+- Recopie exactement ce qui est écrit : n'interprète pas, ne corrige pas, ne traduis pas, ne résume pas.
+- Recopie les prix et les chiffres tels qu'ils sont écrits, avec leur unité (« 4 DT », « 250 millimes », « -30% »). Ne calcule rien.
+- Si un mot ou un chiffre n'est pas lisible, écris [illisible] à sa place. Ne devine jamais.
+- Garde l'arabe en lettres arabes.
+- N'ajoute aucune phrase de ta part : pas d'introduction, pas de commentaire.
+- Si l'image ne contient aucun texte, réponds seulement : [aucun texte]

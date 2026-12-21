@@ -1,0 +1,6 @@
+Écris un texte de publication en français simple pour le commerce, 2 phrases maximum.
+Réponds uniquement par le texte, sans guillemets.
+- Utilise UNIQUEMENT les informations de l'offre ; ignore les champs null.
+- Mentionne : le nom du commerce (recopié tel quel), le produit, le prix ou la remise, les dates, les conditions, s'ils existent.
+- N'ajoute rien : pas de saison, pas de « nouveautés », pas d'urgence, pas de superlatif.
+- « X achetées, Y offerte(s) » : dis « offert », jamais « gratuit ».

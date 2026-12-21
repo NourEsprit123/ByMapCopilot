@@ -3,3 +3,6 @@ pydantic>=2.7
 python-dotenv>=1.0
 requests>=2.31
 pytest>=8.0
+Pillow 
+arabic-reshaper 
+python-bidi
