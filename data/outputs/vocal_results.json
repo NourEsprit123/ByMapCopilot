@@ -1,0 +1,387 @@
+[
+    {
+        "id": "20261222_172234_868850",
+        "timestamp": "2026-12-22T17:22:34.869851",
+        "input_type": "audio",
+        "transcription_whisper": "Pizza familiale à 18 dinars au lieu de 24 dinars. Livraison gratuite ce weekend.",
+        "corrected_text": "Pizza familiale à 18 dinars au lieu de 24 dinars. Livraison gratuite ce weekend.",
+        "offer": {
+            "titre": "Pizza familiale à 18 dinars",
+            "produits": [
+                "Pizza familiale"
+            ],
+            "prix_ou_remise": "18 dinars au lieu de 24 dinars",
+            "date_debut": "ce weekend",
+            "date_fin": "ce weekend",
+            "conditions": "Livraison gratuite"
+        },
+        "publications": {
+            "fr": "On vous prépare de délicieuses gourmandises chez Pizza Roma, à Sidi Bouzid. Notre pizza familiale est à 18 dinars au lieu de 24 dinars. L'offre est valable ce weekend. La livraison est offerte. Passez nous rendre visite en magasin ! 🍕",
+            "ar": "أهلاً بكم في Pizza Roma في سيدي بوزيد، يسعدنا لقاؤكم. تتوفر لدينا بيتزا عائلية بسعر 18 ديناراً بدل 24 ديناراً. العرض ساري في نهاية الأسبوع. التوصيل بلا مقابل مادي. نتشرف بزيارتكم لنا قريباً. 🍕",
+            "derja": "أهلاً بيكم يا جماعة في بيتزا روما في سيدي بوزيد. بيتزا عائلية بـ18 دينار في بلاصة 24 دينار. العرض في الويكاند. التوصيل هدية. عدّاو علينا، يعيشكم! 🍕"
+        },
+        "metadata": {
+            "audio_latency_s": 3.2,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-22_audio.wav",
+            "extract_latency_s": 5.56,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 54.42,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:23:52.542751"
+    },
+    {
+        "id": "20261222_173055_213352",
+        "timestamp": "2026-12-22T17:30:55.213352",
+        "input_type": "audio",
+        "transcription_whisper": "Nouvelle collection. Moins 30 dinars sur tous les jeans pour femmes. Offre valable jusqu'au 31 décembre.",
+        "corrected_text": "Nouvelle collection. Moins 30 dinars sur tous les jeans pour femmes. Offre valable jusqu'au 31 décembre.",
+        "offer": {
+            "titre": "Moins 30 dinars sur les jeans",
+            "produits": [
+                "jeans pour femmes"
+            ],
+            "prix_ou_remise": "-30 dinars",
+            "date_debut": null,
+            "date_fin": "31 décembre",
+            "conditions": null
+        },
+        "publications": {
+            "fr": "On vous accueille avec grand plaisir au salon nour, à Sidi Bouzid ! Bénéficiez d'une réduction de -30 dinars sur nos jeans pour femmes. L'offre est valable jusqu'au 31 décembre. Passez nous rendre visite quand vous voulez ! 😊",
+            "ar": "أهلاً بكم في صالون نور في سيدي بوزيد. تتوفر سراويل جينز للنساء بتخفيض قدره 30 ديناراً. العرض ساري حتى 31 ديسمبر. يسعدنا حضوركم ونتمنى لكم زيارة ممتعة! 😊",
+            "derja": "أهلا بيكم في صالون نور في سيدي بوزيد! الجينز للنساء عنا بنقص 30 دينار. العرض يبقى لين 31 ديسمبر. عدّاو علينا، يعيشكم! 😊"
+        },
+        "metadata": {
+            "audio_latency_s": 2.81,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-30_audio.wav",
+            "extract_latency_s": 2.23,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 36.68,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:32:12.978662"
+    },
+    {
+        "id": "20261222_173356_507075",
+        "timestamp": "2026-12-22T17:33:56.507075",
+        "input_type": "audio",
+        "transcription_whisper": "Brushing plus soins capillaires à 25 dinars au lieu de 40 dinars. Réservez dès maintenant.",
+        "corrected_text": "Brushing plus soins capillaires à 25 dinars au lieu de 40 dinars. Réservez dès maintenant.",
+        "offer": {
+            "titre": "Brushing et soins capillaires en promotion",
+            "produits": [
+                "Brushing",
+                "soins capillaires"
+            ],
+            "prix_ou_remise": "25 dinars au lieu de 40dt",
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": "Réservez dès maintenant"
+        },
+        "publications": {
+            "fr": "Prenez un moment pour vous détendre au salon nour, à Sidi Bouzid. Profitez du brushing et des soins capillaires à 25 dinars au lieu de 40 dinars. Réservez dès maintenant. Passez nous rendre visite à votre convenance ! 🌸",
+            "ar": "أهلاً بكم في صالون نور في سيدي بوزيد! نقدم لكم خدمة تسريح الشعر والعناية بالشعر بسعر 25 ديناراً بدلاً من 40 ديناراً. نرجو منكم الحجز. يسعدنا حضوركم لتستمتعوا بخدماتنا. 🌸",
+            "derja": "أهلا بكم في صالون نور في سيدي بوزيد! البروشينغ والعناية بالشعر بـ25 دينار بدل 40 دينار. احجزوا من توّا. عدّاو علينا، يعيشكم! 🌸"
+        },
+        "metadata": {
+            "audio_latency_s": 2.53,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-33_audio.wav",
+            "extract_latency_s": 14.01,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 65.15,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:38:51.176815"
+    },
+    {
+        "id": "20261222_173935_842410",
+        "timestamp": "2026-12-22T17:39:35.842410",
+        "input_type": "audio",
+        "transcription_whisper": "Pour 10 mini-gâteaux achetés, 3 mini-gâteaux offerts, offre spéciale faite.",
+        "corrected_text": "Pour 10 mini-gâteaux achetés, 3 mini-gâteaux offerts, offre spéciale fete.",
+        "offer": {
+            "titre": "Mini-gâteaux : 3 offerts pour 10 achetés",
+            "produits": [
+                "mini-gâteaux"
+            ],
+            "prix_ou_remise": "10 achetés, 3 offerts",
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": "offre spéciale fete"
+        },
+        "publications": {
+            "fr": "Venez vous faire plaisir à patisserie nour, à Sidi Bouzid. Profitez de 10 mini-gâteaux achetés, 3 offerts. Cette offre est valable dans le cadre de l'offre spéciale fete. Passez nous rendre visite en boutique ! 🧁",
+            "ar": "أهلاً بكم في متجر patisserie nour في سيدي بوزيد. عند شراء 10 من الحلويات الصغيرة، تحصلون على 3 هدية. هذا العرض خاص بالمناسبة. ننتظركم بكل ودّ للزيارة. 🌸",
+            "derja": "أهلاً بيكم في محل باتيسري نور في سيدي بوزيد! كي تشري 10 ميني غاتو، 3 ميني غاتو هدية. هذا عرض خاص بالمناسبة. عدّاو علينا، يعيشكم! 🌸"
+        },
+        "metadata": {
+            "audio_latency_s": 2.29,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-39_audio.wav",
+            "extract_latency_s": 5.67,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 28.01,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:40:28.888699"
+    },
+    {
+        "id": "20261222_174103_533013",
+        "timestamp": "2026-12-22T17:41:03.533813",
+        "input_type": "audio",
+        "transcription_whisper": "اليوم بارك زوزم ليويتون وفيل فعلينا مرحبا بيكم في المحلم تابع",
+        "corrected_text": "اليوم برك! زوز ملاوي تن و الثالث علينا. مرحبا بيكم في المحل متاعنا!",
+        "offer": {
+            "titre": "زوز ملاوي تن و الثالث علينا",
+            "produits": [
+                "ملاوي تن"
+            ],
+            "prix_ou_remise": null,
+            "date_debut": "اليوم",
+            "date_fin": "اليوم",
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Venez vous faire plaisir avec nos délicieuses préparations chez mlewi, à Sidi Bouzid. Nous vous proposons notre mlewi au thon. L'offre est valable aujourd'hui. Passez nous rendre visite ! 🍕",
+            "ar": "أهلاً بكم في محل ملاوي في سيدي بوزيد، يسعدنا مروركم بقربنا. نقدم لكم ملاوي تن الطازجة. العرض ساري اليوم. ننتظر زيارتكم بكل حب! 😊",
+            "derja": "أهلاً بيكم في ملاوي في سيدي بوزيد. عنا ملاوي تن. العرض اليوم برك. مرحباً بيكم، نورتونا 😊"
+        },
+        "metadata": {
+            "audio_latency_s": 2.08,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-41_audio.wav",
+            "extract_latency_s": 15.39,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 33.05,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:44:41.458596"
+    },
+    {
+        "id": "20261222_174539_568224",
+        "timestamp": "2026-12-22T17:45:39.569314",
+        "input_type": "audio",
+        "transcription_whisper": "تخفيضات كبيرة على الكوليكسيون الجديدة 20% على جميع الصباطات ما تفوتوش الفرصة",
+        "corrected_text": "تخفيضات كبيرة على الكوليكسيون الجديدة 20% على جميع الصباطات ما تفوتوش الفرصة",
+        "offer": {
+            "titre": "تخفيضات الكوليكسيون الجديدة على الصباطات",
+            "produits": [
+                "صباطات"
+            ],
+            "prix_ou_remise": "-20%",
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Poussez la porte du magasin nour à Sidi Bouzid pour découvrir nos nouvelles collections ! Profitez de 20% de réduction sur les chaussures. Au plaisir de vous croiser en boutique ! 😊",
+            "ar": "أهلا بكم في متجر نور في سيدي بوزيد، يسعدنا أن تزورونا قريباً. تتوفر لدينا تخفيضات بنسبة 20% على الصباطات. أهلاً وسهلاً بكم في محلنا. 🌸",
+            "derja": "أهلاً بيكم في محل نور في سيدي بوزيد. الصباطات عندنا فيهم تخفيض بـ20%. عدّاو علينا، يعيشكم! 🌸"
+        },
+        "metadata": {
+            "audio_latency_s": 3.57,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-45_audio.wav",
+            "extract_latency_s": 4.65,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 34.29,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:49:01.377745"
+    },
+    {
+        "id": "20261222_174950_022186",
+        "timestamp": "2026-12-22T17:49:50.022186",
+        "input_type": "audio",
+        "transcription_whisper": "قهوتك والكروة صوب خمسة جانينير بركة استمتعوا بالفطور معنا كل صباح",
+        "corrected_text": "قهوتك والكروة صوب خمسة جانينير بركة استمتعوا بالفطور معنا كل صباح",
+        "offer": null,
+        "publications": null,
+        "metadata": {
+            "audio_latency_s": 2.21,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-49_audio.wav"
+        },
+        "status": "transcribed"
+    },
+    {
+        "id": "20261222_175026_080135",
+        "timestamp": "2026-12-22T17:50:26.080135",
+        "input_type": "audio",
+        "transcription_whisper": "قهوتك والكروة 100 بخمسة دانينير بركة استمتعوا بالفطور معنا كل صباح",
+        "corrected_text": "قهوتك و كرواصون بـ 5 دنانير برك! استمتعوا بالفطور معانا كل صباح",
+        "offer": {
+            "titre": "قهوتك و كرواصون بـ 5 دنانير",
+            "produits": [
+                "كرواصون",
+                "قهوت"
+            ],
+            "prix_ou_remise": "5 دنانير",
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Passez un moment agréable au cafe nour, à Sidi Bouzid. Le croissant et le café sont à 5 dinars. Passez nous faire un petit coucou ! ☕",
+            "ar": "أهلاً بكم في مقهى cafe nour في سيدي بوزيد، حيث تجدون الجلسة الدافئة. تستمتعون بتناول الكرواصون والقهوت بسعر 5 دنانير. ننتظر زيارتكم بكل سرور. ☕",
+            "derja": "أهلاً بيكم في قهوة نور في سيدي بوزيد! الكرواصون والقهوة عندنا بـ5 دنانير. مرحباً بيكم، يعيشكم! ☕"
+        },
+        "metadata": {
+            "audio_latency_s": 2.23,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-50_audio.wav",
+            "extract_latency_s": 3.16,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 34.45,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:55:29.824254"
+    },
+    {
+        "id": "20261222_175659_174725",
+        "timestamp": "2026-12-22T17:56:59.174725",
+        "input_type": "audio",
+        "transcription_whisper": "العرض محدود نعطيك سيبوخ كادو كانتش لي تلفزها جديدة",
+        "corrected_text": "كان تشري تلفزة جديدة، نعطيوك support cadeau! العرض محدود.",
+        "offer": {
+            "titre": "Support cadeau pour l'achat d'une téléviseur",
+            "produits": [
+                "support"
+            ],
+            "prix_ou_remise": null,
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Poussez la porte de la Boutique Yasmine, à Sidi Bouzid, pour un moment de détente bien mérité. Nous vous proposons notre support. Passez nous rendre visite quand vous voulez ! ☕",
+            "ar": "أهلاً بكم في بوتيك ياسمين في سيدي بوزيد، حيث تجدون أجواءً هادئة ودافئة. نوفر لكم أنواعاً مميزة من الدعم. يسعدنا حضوركم وزيارتكم لنا. ☕",
+            "derja": "أهلاً بيكم في بوتيك ياسمين في سيدي بوزيد. عندنا سوبور. عدّاو علينا، يعيشكم! ☕"
+        },
+        "metadata": {
+            "audio_latency_s": 2.07,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T16-56_audio.wav",
+            "extract_latency_s": 4.62,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 32.59,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T17:59:46.889899"
+    },
+    {
+        "id": "20261222_193139_085727",
+        "timestamp": "2026-12-22T19:31:39.085727",
+        "input_type": "audio",
+        "transcription_whisper": "احسي لي على خصم 25% على جميع منتجات العناية بالبشرة العرض صالح حتى نهاية الشهر",
+        "corrected_text": "احسي لي على خصم 25% على جميع منتجات العناية بالبشرة العرض صالح حتى نهاية الشهر",
+        "offer": {
+            "titre": "خصم 25% على منتجات العناية بالبشرة",
+            "produits": [
+                "منتجات العناية بالبشرة"
+            ],
+            "prix_ou_remise": "-25%",
+            "date_debut": null,
+            "date_fin": "نهاية الشهر",
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Prenez soin de vous avec les produits de la parfumerie Nour, à Sidi Bouzid. Profitez d'une réduction de -25% sur nos produits de soins de la peau. L'offre est valable jusqu'à la fin du mois. Passez nous faire un petit coucou en boutique ! ✨",
+            "ar": "أهلاً بكم في متجر parfumerie nour في مدينة سيدي بوزيد، يسعدنا استقبالكم. نقدم لكم تخفيضاً بنسبة 25% على منتجات العناية بالبشرة. العرض ساري حتى نهاية الشهر. تفضلوا بزيارتنا قريباً. 🌸",
+            "derja": "أهلا بيكم في عطور نور في سيدي بوزيد. منتجات العناية بالبشرة عندنا بتخفيض بـ25%. العرض يبقى لين نهاية الشهر. عدّاو علينا، يعيشكم! 🌸"
+        },
+        "metadata": {
+            "audio_latency_s": 4.36,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T18-31_audio.wav",
+            "extract_latency_s": 2.71,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 20.71,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T19:32:20.499064"
+    },
+    {
+        "id": "20261222_193326_590126",
+        "timestamp": "2026-12-22T19:33:26.590126",
+        "input_type": "audio",
+        "transcription_whisper": "وجبة عائلية لشخصين بسعر 35 جنار فقط مع مشروب مجاني زورونا الآن",
+        "corrected_text": "وجبة عائلية لشخصين بسعر 35 جنار فقط مع مشروب مجاني زورونا الآن",
+        "offer": {
+            "titre": "وجبة عائلية لشخصين بسعر 35 جنار",
+            "produits": [
+                "وجبة عائلية",
+                "مشروب"
+            ],
+            "prix_ou_remise": "35 جنار",
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": "لشخصين"
+        },
+        "publications": {
+            "fr": "Passez nous faire un coucou au fast food la roma, à Sidi Bouzid ! Le repas familial et la boisson sont à 35 dinars. Cette offre est valable pour deux personnes. Au plaisir de vous croiser au comptoir ! 🍕",
+            "ar": "أهلاً بكم في مطعم فاست فود لا روما في سيدي بوزيد، حيث تجدون أشهى الأطباق. تتضمن الوجبة العائلية ومشروب بسعر 35 ديناراً. هذا العرض مخصص لشخصين. نتشرف بزيارتكم لنا قريباً! 😊",
+            "derja": "أهلاً بيكم في فاست فود لا روما في سيدي بوزيد! الوجبة العائلية معها مشروب بـ35 دينار. العرض لشخصين. عدّاو علينا، يعيشكم! 🍕"
+        },
+        "metadata": {
+            "audio_latency_s": 2.97,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T18-33_audio.wav",
+            "extract_latency_s": 1.75,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 18.37,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-22T19:34:02.490495"
+    },
+    {
+        "id": "20261222_193450_773354",
+        "timestamp": "2026-12-22T19:34:50.773354",
+        "input_type": "audio",
+        "transcription_whisper": "Ég er það að lýsa hún dvítsjaðu sjáarma, kynntist ríð þú, þeir þú þeir þið gratuí og að hér það hún hætti hún hér.",
+        "corrected_text": "Ég er það að lýsa hún dvítsjaðu sjáarma, kynntist ríð þú, þeir þú þeir þið gratuí og að hér það hún hætti hún hér.",
+        "offer": {
+            "titre": "Gratuité et offres spéciales",
+            "produits": [],
+            "prix_ou_remise": null,
+            "date_debut": null,
+            "date_fin": null,
+            "conditions": null
+        },
+        "publications": null,
+        "metadata": {
+            "audio_latency_s": 3.04,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-22T18-34_audio.wav",
+            "extract_latency_s": 2.57,
+            "llm_model": "gemini-3.5-flash-lite"
+        },
+        "status": "extracted",
+        "updated_at": "2026-12-22T19:34:58.587240"
+    }
+]

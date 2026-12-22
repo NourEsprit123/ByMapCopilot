@@ -1,30 +1,36 @@
 
-from copilot import speech
 import os
 import re
 import time
+import json
+from datetime import datetime
 
 import streamlit as st
 
-from copilot import audit, guardrails, llm, vision
+from copilot import audit, guardrails, llm, vision, speech
 from copilot.schema import Offer, Shop, Texts
 
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
 
 st.set_page_config(
     page_title="Copilote ByMap",
     page_icon="📍",
 )
 
-# Direction automatique du texte (arabe et derja)
 st.markdown(
     "<style>textarea{unicode-bidi: plaintext;}</style>",
     unsafe_allow_html=True,
 )
 
 S = st.session_state
+
 S.setdefault("etape", "saisie")
 S.setdefault("gen", 0)
 S.setdefault("tgen", 0)
+S.setdefault("vocal_record_id", None)
 
 CATEGORIES = [
     "Café",
@@ -59,6 +65,7 @@ def run_meta(**latencies: float) -> dict:
 
 
 def missing_for(o: Offer, no_cond: bool, no_date: bool) -> list[str]:
+
     missing = []
 
     if not o.titre:
@@ -81,6 +88,7 @@ def missing_for(o: Offer, no_cond: bool, no_date: bool) -> list[str]:
 
 
 def offer_from_image(data: dict) -> Offer:
+
     produits = data.get("produits") or []
 
     if isinstance(produits, str):
@@ -106,6 +114,161 @@ def offer_from_image(data: dict) -> Offer:
             data.get("conditions") or ""
         ).strip() or None,
     )
+
+
+# ============================================================
+# SAUVEGARDE LOCALE DES RESULTATS VOCAUX
+# ============================================================
+
+VOCAL_OUTPUT_DIR = os.path.join(
+    "data",
+    "outputs",
+)
+
+VOCAL_OUTPUT_FILE = os.path.join(
+    VOCAL_OUTPUT_DIR,
+    "vocal_results.json",
+)
+
+
+def load_vocal_history():
+
+    os.makedirs(VOCAL_OUTPUT_DIR, exist_ok=True)
+
+    if not os.path.exists(VOCAL_OUTPUT_FILE):
+        return []
+
+    try:
+        with open(
+            VOCAL_OUTPUT_FILE,
+            "r",
+            encoding="utf-8",
+        ) as f:
+
+            history = json.load(f)
+
+        return history if isinstance(history, list) else []
+
+    except (json.JSONDecodeError, OSError):
+
+        return []
+
+
+def write_vocal_history(history):
+
+    os.makedirs(VOCAL_OUTPUT_DIR, exist_ok=True)
+
+    # Écriture temporaire pour éviter un JSON incomplet
+    temp_file = VOCAL_OUTPUT_FILE + ".tmp"
+
+    with open(
+        temp_file,
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        json.dump(
+            history,
+            f,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    os.replace(
+        temp_file,
+        VOCAL_OUTPUT_FILE,
+    )
+
+
+def save_vocal_result(
+    transcription,
+    corrected_text=None,
+    offer=None,
+    texts=None,
+    metadata=None,
+    status="transcribed",
+):
+
+    history = load_vocal_history()
+
+    record_id = datetime.now().strftime(
+        "%Y%m%d_%H%M%S_%f"
+    )
+
+    result = {
+        "id": record_id,
+        "timestamp": datetime.now().isoformat(),
+        "input_type": "audio",
+
+        # Résultat original de Whisper
+        "transcription_whisper": transcription,
+
+        # Texte corrigé par l'utilisateur
+        "corrected_text": corrected_text or transcription,
+
+        # Offre extraite
+        "offer": offer,
+
+        # Publications générées
+        "publications": texts,
+
+        # Informations techniques
+        "metadata": metadata or {},
+
+        # Étape actuelle du traitement
+        "status": status,
+    }
+
+    history.append(result)
+
+    write_vocal_history(history)
+
+    return record_id, VOCAL_OUTPUT_FILE
+
+
+def update_vocal_result(
+    record_id,
+    corrected_text=None,
+    offer=None,
+    texts=None,
+    metadata=None,
+    status=None,
+):
+
+    if not record_id:
+        return False
+
+    history = load_vocal_history()
+
+    for result in history:
+
+        if result.get("id") == record_id:
+
+            if corrected_text is not None:
+                result["corrected_text"] = corrected_text
+
+            if offer is not None:
+                result["offer"] = offer
+
+            if texts is not None:
+                result["publications"] = texts
+
+            if metadata is not None:
+
+                result.setdefault("metadata", {}).update(
+                    metadata
+                )
+
+            if status is not None:
+                result["status"] = status
+
+            result["updated_at"] = datetime.now().isoformat()
+
+            write_vocal_history(history)
+
+            return True
+
+    return False
 
 
 # ============================================================
@@ -157,7 +320,7 @@ if S["etape"] == "saisie":
     with st.expander(
         "📷 Remplir depuis une photo "
         "(affiche, menu, étiquette de prix)",
-        expanded=True,
+        expanded=False,
     ):
 
         up = st.file_uploader(
@@ -178,10 +341,6 @@ if S["etape"] == "saisie":
             )
 
             col_ocr, col_info = st.columns(2)
-
-            # ------------------------------------------------
-            # LECTURE OCR
-            # ------------------------------------------------
 
             with col_ocr:
 
@@ -238,97 +397,134 @@ if S["etape"] == "saisie":
                             )
 
             with col_info:
+
                 st.write(
                     "La génération visuelle reconnaît "
                     "également les produits et les plats."
                 )
 
     # --------------------------------------------------------
-    # OPTION 2 : NOTE VOCALE
+    # OPTION 2 : NOTE VOCALE AVEC MICROPHONE
     # --------------------------------------------------------
 
     with st.expander(
-        "🎤 Ajouter une note vocale",
-        expanded=False,
+        "🎤 Enregistrer une note vocale",
+        expanded=True,
     ):
 
         st.write(
             "Décrivez votre offre oralement en français, "
-            "en derja tunisienne ou en mélangeant les deux."
+            "en arabe ou en derja tunisienne."
         )
 
-        audio_file = st.file_uploader(
-            "Importer une note vocale",
-            type=[
-                "wav",
-                "mp3",
-                "m4a",
-                "ogg",
-                "webm",
-                "mp4",
-                "mpeg",
-                "mpga",
-            ],
-            key="audio_offer_uploader",
+        st.info(
+            "Cliquez sur le microphone pour commencer "
+            "votre enregistrement."
+        )
+
+        audio_file = st.audio_input(
+            "Enregistrer votre voix",
+            key="audio_offer_recording",
         )
 
         if audio_file is not None:
 
+            st.success(
+                "Enregistrement reçu ! Vous pouvez l'écouter "
+                "avant de le transcrire."
+            )
+
             st.audio(audio_file)
 
             if st.button(
-                "🎤 Transcrire la note vocale",
-                key="transcribe_audio_button",
+                "🎙️ Transcrire ma voix avec Whisper",
+                type="primary",
+                key="transcribe_audio",
                 use_container_width=True,
             ):
 
-                try:
+                t0 = time.time()
 
-                    with st.spinner(
-                        "Transcription de votre note vocale..."
-                    ):
+                with st.spinner(
+                    "Whisper analyse votre note vocale..."
+                ):
 
-                        start_time = time.time()
+                    try:
 
                         transcription = speech.transcribe_audio(
                             audio_data=audio_file.getvalue(),
-                            filename=audio_file.name,
+                            filename=getattr(
+                                audio_file,
+                                "name",
+                                "note_vocale.wav",
+                            ),
                         )
 
-                        elapsed = time.time() - start_time
+                        if (
+                            not transcription
+                            or not transcription.strip()
+                        ):
 
-                    if not transcription or not transcription.strip():
+                            st.warning(
+                                "Aucune parole n'a été détectée. "
+                                "Veuillez réessayer."
+                            )
 
-                        st.warning(
-                            "Aucune transcription n'a été obtenue. "
-                            "Essayez avec un audio plus clair."
+                        else:
+
+                            transcription = transcription.strip()
+
+                            audio_latency = round(
+                                time.time() - t0,
+                                2,
+                            )
+
+                            S.update(
+                                texte=transcription,
+                                transcription_vocale=transcription,
+                                input_type="audio",
+                                audio_latency=audio_latency,
+                                tgen=S.get("tgen", 0) + 1,
+                            )
+
+                            # Sauvegarde initiale dans le JSON
+                            record_id, output_file = save_vocal_result(
+                                transcription=transcription,
+                                corrected_text=transcription,
+                                metadata={
+                                    "audio_latency_s": audio_latency,
+                                    "model": "whisper-1",
+                                    "provider": "openai",
+                                    "filename": getattr(
+                                        audio_file,
+                                        "name",
+                                        "note_vocale.wav",
+                                    ),
+                                },
+                                status="transcribed",
+                            )
+
+                            S["vocal_record_id"] = record_id
+
+                            st.success(
+                                f"Transcription sauvegardée : {output_file}"
+                            )
+
+                            st.info(
+                                "Vous pouvez maintenant corriger "
+                                "la transcription dans la zone de texte."
+                            )
+
+                            st.rerun()
+
+                    except Exception as e:
+
+                        st.error(
+                            f"Erreur de transcription : {e}"
                         )
-
-                    else:
-
-                        S.update(
-                            texte=transcription.strip(),
-                            transcription_vocale=transcription.strip(),
-                            audio_latency=round(elapsed, 2),
-                            input_type="audio",
-                            tgen=S.get("tgen", 0) + 1,
-                        )
-
-                        st.success(
-                            f"Transcription terminée en "
-                            f"{elapsed:.2f} secondes."
-                        )
-
-                        st.rerun()
-
-                except Exception as e:
-
-                    st.error(
-                        f"Erreur de transcription : {e}"
-                    )
 
     # --------------------------------------------------------
-    # ZONE DE TEXTE PRINCIPALE
+    # INFORMATIONS SUR LA SOURCE
     # --------------------------------------------------------
 
     if S.get("input_type") == "photo_ocr":
@@ -341,22 +537,13 @@ if S["etape"] == "saisie":
     elif S.get("input_type") == "audio":
 
         st.info(
-            "🎤 Transcription vocale : "
+            "🎤 Transcription vocale terminée : "
             "relisez et corrigez le texte avant de continuer."
         )
 
-    if S.get("transcription") and S.get("input_type") == "photo_ocr":
-
-        if "[illisible]" in S["transcription"]:
-
-            st.warning(
-                "Certains passages sont illisibles. "
-                "Complétez-les dans la zone ci-dessous."
-            )
-
-    # IMPORTANT : un seul text_area.
-    # La clé dynamique permet de rafraîchir le champ
-    # après une transcription audio ou une lecture OCR.
+    # --------------------------------------------------------
+    # ZONE DE TEXTE PRINCIPALE
+    # --------------------------------------------------------
 
     texte = st.text_area(
         "Votre offre",
@@ -370,6 +557,16 @@ if S["etape"] == "saisie":
     )
 
     texte = texte.strip()
+
+    # Sauvegarder les corrections manuelles
+    if S.get("input_type") == "audio" and S.get("vocal_record_id"):
+
+        if texte != S.get("transcription_vocale", ""):
+
+            update_vocal_result(
+                record_id=S["vocal_record_id"],
+                corrected_text=texte,
+            )
 
     st.divider()
 
@@ -397,7 +594,7 @@ if S["etape"] == "saisie":
         )
 
     # --------------------------------------------------------
-    # CAS 1 : GÉNÉRATION DEPUIS LE TEXTE
+    # CAS 1 : GÉNÉRATION DEPUIS LE TEXTE OU LA VOIX
     # --------------------------------------------------------
 
     if generer_texte:
@@ -459,6 +656,20 @@ if S["etape"] == "saisie":
             },
             etape="completer",
         )
+
+        # Mettre à jour le JSON vocal
+        if input_type == "audio":
+
+            update_vocal_result(
+                record_id=S.get("vocal_record_id"),
+                corrected_text=texte,
+                offer=offer.model_dump(),
+                metadata={
+                    "extract_latency_s": round(latency, 2),
+                    "llm_model": os.getenv("LLM_MODEL", "mock"),
+                },
+                status="extracted",
+            )
 
         audit.log({
             "event": "extracted",
@@ -805,6 +1016,23 @@ elif S["etape"] == "completer":
             **run_meta(write_latency_s=latency),
         }
 
+        # Mettre à jour le JSON vocal avec l'offre
+        # et les trois publications
+        if S.get("input_type") == "audio":
+
+            update_vocal_result(
+                record_id=S.get("vocal_record_id"),
+                corrected_text=S.get("texte"),
+                offer=new_offer.model_dump(),
+                texts=texts.model_dump(),
+                metadata={
+                    "write_latency_s": round(latency, 2),
+                    "llm_model": os.getenv("LLM_MODEL", "mock"),
+                    "llm_provider": os.getenv("LLM_PROVIDER", "mock"),
+                },
+                status="generated",
+            )
+
         audit.log({
             "event": "generated",
             "status": "brouillon",
@@ -955,14 +1183,28 @@ elif S["etape"] == "publication":
         disabled=not ack or not (fr and ar and dj),
     ):
 
+        final_texts = {
+            "fr": fr,
+            "ar": ar,
+            "derja": dj,
+        }
+
         S["validated"] = {
             "offer": offer.model_dump(),
-            "texts": {
-                "fr": fr,
-                "ar": ar,
-                "derja": dj,
-            },
+            "texts": final_texts,
         }
+
+        # Sauvegarder les publications finales
+        # dans le JSON vocal
+        if S.get("input_type") == "audio":
+
+            update_vocal_result(
+                record_id=S.get("vocal_record_id"),
+                corrected_text=S.get("texte"),
+                offer=offer.model_dump(),
+                texts=final_texts,
+                status="validated",
+            )
 
         audit.log({
             "event": "validated",
@@ -1013,6 +1255,19 @@ elif S["etape"] == "publication":
             **run_meta(write_latency_s=latency),
         }
 
+        if S.get("input_type") == "audio":
+
+            update_vocal_result(
+                record_id=S.get("vocal_record_id"),
+                corrected_text=S.get("texte"),
+                offer=offer.model_dump(),
+                texts=texts.model_dump(),
+                metadata={
+                    "write_latency_s": round(latency, 2),
+                },
+                status="generated",
+            )
+
         audit.log({
             "event": "regenerated",
             "status": "brouillon",
@@ -1047,6 +1302,18 @@ else:
     )
 
     st.json(S["validated"])
+
+    if S.get("input_type") == "audio":
+
+        st.success(
+            "Les résultats de cette note vocale "
+            "ont été enregistrés dans le fichier JSON."
+        )
+
+        st.code(
+            VOCAL_OUTPUT_FILE,
+            language="text",
+        )
 
     with st.expander(
         "Voir la trace (généré vs validé)"
