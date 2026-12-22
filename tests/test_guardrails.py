@@ -1,12 +1,14 @@
-"""Tests des garde-fous, sans appeler le LLM : python test_guardrails.py"""
+"""Tests des garde-fous, sans appeler le LLM : python -m tests.test_guardrails (depuis la racine)"""
 from copilot import guardrails as g
 from copilot.schema import Offer, Shop
 
 ok = 0
+total = 0
 
 
 def check(name, cond):
-    global ok
+    global ok, total
+    total += 1
     print(("✅" if cond else "❌"), name)
     ok += bool(cond)
     return cond
@@ -80,27 +82,65 @@ o, a = clean(Offer(titre="x", produits=["café"], prix_ou_remise="[illisible] di
              "Café Sidi\n[illisible] dinars\nJusqu'au [illisible]")
 check("passage [illisible] jamais gardé comme valeur", o.prix_ou_remise is None and o.date_fin is None and len(a) == 2)
 
+# --- extraction : mots arabes entiers (cas réel « كرواسوب ») ---
+SRC_AR = "مخبزة النخيل\nكرواسون بـ 2 دينار\nحتى 30 جانفي"
+check("mot arabe corrompu refusé", g._grounded("كرواسوب", SRC_AR) is False)
+check("mot arabe exact accepté", g._grounded("كرواسون", SRC_AR) is True)
+check("mot arabe avec « ال » accepté", g._grounded("الكرواسون", SRC_AR) is True)
+check("pluriel du dinar accepté", g._grounded("2 دنانير", SRC_AR) is True)
+check("mois arabe inventé refusé", g._grounded("30 فيفري", SRC_AR) is False)
+o, a = clean(Offer(titre="x", produits=["كرواسوب"], prix_ou_remise="2 دينار", date_fin="30 جانفي"), SRC_AR)
+check("produit arabe corrompu supprimé et signalé", o.produits == [] and any("Produit" in x for x in a))
+
 # --- formulations trompeuses ---
 check("gratuit + moins cher", len(g.detect_misleading("café gratuit, le moins cher de Tunisie")) == 2)
 check("« pas chère » détecté", g.detect_misleading("pizza margherita pas chère"))
 check("« offert » non signalé", not g.detect_misleading("2 achetées, la 3ème offerte"))
+check("« garantie 2 ans » non signalé", not g.detect_misleading("smartphone 650 dinars, garantie 2 ans"))
+check("« qualité garantie » signalé", g.detect_misleading("qualité garantie"))
+check("arabe avec ou sans hamza", g.detect_misleading("أفضل قهوة") and g.detect_misleading("افضل قهوة"))
+check("« ببلاش » détecté", g.detect_misleading("بيتزا تونة 2 تشري 1 ببلاش"))
 
-# --- textes générés ---
+# --- mois et unités ---
+check("mois arabe -> français", g.to_french_months("30 جانفي") == "30 janvier")
+check("unité arabe -> français", g.to_french_months("2 دينار حتى 30 جانفي") == "2 dinars حتى 30 janvier")
+check("date française inchangée", g.to_french_months("ce week-end") == "ce week-end")
+
+# --- textes générés : nom latin (Café Sidi) ---
 shop = Shop(nom="Café Sidi", categorie="Café", ville="Sidi Bouzid")
 offer = Offer(titre="Café et croissant", produits=["café", "croissant"], prix_ou_remise="4 dinars",
               date_fin="25 décembre", conditions="sur place uniquement")
-bon = ("لحظة حلوة تنتظركم في Café Sidi في سيدي بوزيد! نقدم لكم قهوة وكرواسون بسعر 4 دنانير. "
-       "العرض ساري حتى 25 ديسمبر. العرض في المحل فقط. تفضلوا بزيارتنا.")
-check("texte arabe correct sans alerte", g.check_text("ar", bon, shop, offer) == [])
-check("mot latin détecté", any("latines" in x for x in g.check_text("ar", bon.replace("قهوة", "café"), shop, offer)))
-check("condition oubliée détectée", any("condition" in x for x in g.check_text("ar", bon.replace("العرض في المحل فقط.", ""), shop, offer)))
-check("mois oublié détecté", any("date" in x for x in g.check_text("ar", bon.replace("ديسمبر", "يناير"), shop, offer)))
-check("chiffre oublié détecté", any("oubliés" in x for x in g.check_text("ar", bon.replace("4 دنانير", "دنانير"), shop, offer)))
-check("ajout « جديد » détecté", any("ajout" in x for x in g.check_text("ar", bon + " منتجات جديد", shop, offer)))
-fr = ("Un petit plaisir vous attend au Café Sidi ! Notre café et croissant est à 4 dinars. "
-      "L'offre est valable jusqu'au 25 décembre. Elle est réservée aux ventes sur place. Passez nous voir.")
-check("texte français correct sans alerte", g.check_text("fr", fr, shop, offer) == [])
-check("français : condition oubliée", any("condition" in x for x in g.check_text("fr", fr.replace("sur place", "ici"), shop, offer)))
+ar_ok = ("لحظة حلوة تنتظركم في مقهى سيدي في سيدي بوزيد! نقدم لكم قهوة وكرواسون بسعر 4 دنانير. "
+         "العرض ساري حتى 25 ديسمبر. العرض في المحل فقط. تفضلوا بزيارتنا.")
+check("texte arabe 100 % arabe accepté", g.check_text("ar", ar_ok, shop, offer) == [])
+check("nom en lettres latines refusé en arabe",
+      any("latine" in x for x in g.check_text("ar", ar_ok.replace("مقهى سيدي", "Café Sidi"), shop, offer)))
+check("mot latin refusé en derja",
+      any("latine" in x for x in g.check_text("derja", ar_ok.replace("قهوة", "café"), shop, offer)))
+check("condition oubliée détectée", any("condition" in x for x in g.check_text("ar", ar_ok.replace("العرض في المحل فقط.", ""), shop, offer)))
+check("mois oublié détecté", any("date" in x for x in g.check_text("ar", ar_ok.replace("ديسمبر", "يناير"), shop, offer)))
+check("chiffre oublié détecté", any("oubliés" in x for x in g.check_text("ar", ar_ok.replace("4 دنانير", "دنانير"), shop, offer)))
+check("ajout « جديد » détecté", any("ajout" in x for x in g.check_text("ar", ar_ok + " منتجات جديد", shop, offer)))
+check("ville arabe exigée", any("ville" in x for x in g.check_text("ar", ar_ok.replace("سيدي بوزيد", "هنا"), shop, offer)))
+fr_ok = ("Un petit plaisir vous attend au Café Sidi ! Notre café et croissant est à 4 dinars. "
+         "L'offre est valable jusqu'au 25 décembre. Elle est réservée aux ventes sur place. Passez nous voir.")
+check("texte français correct sans alerte", g.check_text("fr", fr_ok, shop, offer) == [])
+check("français : nom du commerce absent", any("nom du commerce" in x for x in g.check_text("fr", fr_ok.replace("Café Sidi", "notre café"), shop, offer)))
+check("français : nom insensible à la casse", not any("nom du commerce" in x for x in g.check_text("fr", fr_ok.replace("Café Sidi", "café sidi"), shop, offer)))
+check("français : lettres arabes refusées", any("arabe" in x for x in g.check_text("fr", fr_ok.replace("4 dinars", "4 دينار"), shop, offer)))
+check("français : condition oubliée", any("condition" in x for x in g.check_text("fr", fr_ok.replace("sur place", "ici"), shop, offer)))
 check("texte vide", g.check_text("fr", "", shop, offer) == ["texte vide"])
 
-print(f"\n{ok} tests réussis")
+# --- textes générés : nom arabe (مخبزة النخيل), offre venue d'une affiche arabe ---
+shop2 = Shop(nom="مخبزة النخيل", categorie="Autre", ville="Tunis")
+offer2 = Offer(titre="x", produits=["كرواسون"], prix_ou_remise="2 دينار", date_fin="30 جانفي")
+ar2 = "في مخبزة النخيل بتونس: كرواسون بـ 2 دينار حتى 30 جانفي."
+fr2 = "Chez la boulangerie Nakhil à Tunis : le croissant est à 2 dinars, jusqu'au 30 janvier."
+check("nom arabe : texte arabe accepté", g.check_text("ar", ar2.replace("بتونس", "في تونس"), shop2, offer2) == [])
+check("nom arabe : nom absent refusé", any("nom du commerce" in x for x in g.check_text("ar", ar2.replace("مخبزة النخيل", "مخبزة"), shop2, offer2)))
+check("nom arabe : texte français latin accepté", g.check_text("fr", fr2, shop2, offer2) == [])
+check("nom arabe : « janvier » exigé en français", any("janvier" in x for x in g.check_text("fr", fr2.replace("janvier", "mars"), shop2, offer2)))
+check("nom arabe : français avec arabe refusé",
+      any("arabe" in x for x in g.check_text("fr", "Le كرواسون est à 2 دينار jusqu'au 30 جانفي", shop2, offer2)))
+
+print(f"\n{ok}/{total} tests réussis")

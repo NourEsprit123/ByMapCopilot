@@ -7,6 +7,7 @@ from .schema import Offer, Shop
 FIELDS = ["titre", "produits", "prix_ou_remise", "date_debut", "date_fin", "conditions"]
 
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_AR_RE = re.compile(r"[\u0600-\u06FF]")
 
 # Clés normalisées (voir _norm) -> nom arabe de la ville. À compléter.
 VILLES_AR = {
@@ -25,19 +26,19 @@ BAD_FORMS = [
     "كافي كرواسون", "للتدمج", "باكي ورد",
 ]
 
-# (expression régulière, message d'alerte). À enrichir et à mesurer dans l'évaluation.
+# Motifs écrits SANS accents ni hamza : detect_misleading normalise le texte avant de chercher.
 MISLEADING_RULES = [
-    (r"\bgratuit(e|s|es)?\b|مجاني|مجانا|مجانًا|بلاش|ببلاش",
+    (r"\bgratuit(?:e|s|es)?\b|مجاني|مجانا|بلاش",
      "« gratuit » : vérifier qu'aucun achat n'est exigé (sinon écrire « offert »)."),
-    (r"le moins cher|la moins chère|الأرخص|أرخص",
+    (r"\ble moins cher\b|\bla moins chere\b|\bles moins chers\b|\bmoins cher de\b|الارخص|ارخص|اقل سعر",
      "Superlatif non prouvable (« le moins cher »)."),
-    (r"\b(meilleur|meilleure|meilleurs|meilleures|numéro 1|numero 1|unique)\b|\bn\s?°\s?1\b|الأفضل|رقم 1",
+    (r"\bmeilleur(?:e|s|es)?\b|\bnumero 1\b|\bn\s?°\s?1\b|\bunique\b|\bimbattable(?:s)?\b|الافضل|افضل|احسن|رقم 1",
      "Superlatif ou revendication non prouvable."),
-    (r"garanti|garantie|100\s?%|مضمون",
+    (r"garanti(?!e\s*\d+\s*(?:ans?|mois))|\b100\s?%|مضمون",
      "Promesse absolue (« garanti », « 100 % ») à justifier."),
-    (r"dernière chance|derniere chance|stock limité|stock limite|plus que \d+|آخر فرصة",
+    (r"derniere chance|stock limite|plus que \d+|اخر فرصه",
      "Pression artificielle possible : vérifier que c'est exact."),
-    (r"pas cher|pas chère|prix cassés?|bon marché|رخيص",
+    (r"pas cher|pas chere|prix casses?|bon marche|رخيص",
      "Formulation vague (« pas cher ») : indiquer un prix précis."),
 ]
 
@@ -55,7 +56,8 @@ def _norm(s: str) -> str:
     s = unicodedata.normalize("NFD", (s or "").lower())
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = s.translate(AR_DIGITS).replace("’", "'")
-    s = s.replace("ة", "ه").replace("ى", "ي")
+    s = s.replace("ة", "ه").replace("ى", "ي").replace("\u0640", "")
+    s = s.replace("دنانير", "دينار").replace("مليمات", "مليم")
     s = re.sub(r"(?<![a-z])(dt|tnd)(?![a-z])", "dinar", s)
     return s
 
@@ -65,11 +67,23 @@ def _nums(s: str) -> set[str]:
 
 
 def _tokens(s: str) -> tuple[set[str], set[str]]:
-    """Racines des mots : 4 lettres en alphabet latin, 3 lettres (sans « ال ») en arabe."""
+    """Mots latins : racine de 4 lettres. Mots arabes : mots entiers (préfixes gérés par _ar_forms)."""
     n = _norm(s)
     lat = {w[:4] for w in re.findall(r"[a-z]{4,}", n)}
-    ar = {re.sub(r"^ال", "", w)[:3] for w in re.findall(r"[\u0600-\u06FF]{3,}", n)}
+    ar = set(re.findall(r"[\u0600-\u06FF]{3,}", n))
     return lat, ar
+
+
+_AR_PREF = ("وال", "بال", "لل", "ال", "و", "ب", "ل", "ف", "ك")
+
+
+def _ar_forms(w: str) -> set[str]:
+    """Le mot, et le mot sans préfixe (ال, و, ب, ل...)."""
+    forms = {w}
+    for p in _AR_PREF:
+        if w.startswith(p) and len(w) - len(p) >= 3:
+            forms.add(w[len(p):])
+    return forms
 
 
 def _grounded(val: str, source: str) -> bool:
@@ -80,8 +94,10 @@ def _grounded(val: str, source: str) -> bool:
     s_lat, s_ar = _tokens(source)
     if s_lat and not v_lat <= s_lat:
         return False
-    if s_ar and not v_ar <= s_ar:
-        return False
+    if s_ar:
+        src_forms = {f for w in s_ar for f in _ar_forms(w)}
+        if not all(_ar_forms(w) & src_forms for w in v_ar):
+            return False
     return True
 
 
@@ -194,8 +210,9 @@ remove_invented_values = clean_offer  # ancien nom, gardé pour compatibilité
 def detect_misleading(*texts: str) -> list[str]:
     """Alertes de formulation trompeuse trouvées dans les textes."""
     found = []
+    normed = [_norm(t) for t in texts if t]
     for rule, msg in MISLEADING_RULES:
-        if any(re.search(rule, t or "", re.IGNORECASE) for t in texts):
+        if any(re.search(rule, t) for t in normed):
             found.append(msg)
     return found
 
@@ -206,6 +223,26 @@ def detect_foreign_script(*texts: str) -> list[str]:
         if FOREIGN_SCRIPT.search(t or ""):
             return ["Caractère d'un alphabet inattendu dans un texte généré : à corriger avant validation."]
     return []
+
+
+# ---------------------------------------------------------------- traduction des mois et unités
+# Clés déjà normalisées par _norm (sans hamza, ة -> ه, ى -> ي).
+MONTHS_AR_FR = {
+    "جانفي": "janvier", "يناير": "janvier", "فيفري": "février", "فبراير": "février",
+    "مارس": "mars", "افريل": "avril", "ابريل": "avril", "ماي": "mai", "مايو": "mai",
+    "جوان": "juin", "يونيو": "juin", "جويليه": "juillet", "يوليو": "juillet",
+    "اوت": "août", "اغسطس": "août", "سبتمبر": "septembre", "اكتوبر": "octobre",
+    "نوفمبر": "novembre", "ديسمبر": "décembre",
+    "دينار": "dinars", "مليم": "millimes",
+}
+
+
+def to_french_months(s):
+    """« 30 جانفي » -> « 30 janvier », « 2 دينار » -> « 2 dinars » (mois et unités seulement)."""
+    if not s:
+        return s
+    return re.sub(r"[\u0600-\u06FF]+",
+                  lambda m: MONTHS_AR_FR.get(_norm(m.group(0)), m.group(0)), s)
 
 
 # ---------------------------------------------------------------- textes générés
@@ -229,7 +266,7 @@ DATE_WORDS_AR = {
     "lundi": ["الاثنين", "الإثنين", "الأثنين", "الاتنين", "الإتنين"], "mardi": ["الثلاثاء"],
     "mercredi": ["الأربعاء", "الاربعاء"], "jeudi": ["الخميس"], "vendredi": ["الجمعة"],
     "samedi": ["السبت"], "dimanche": ["الأحد", "الاحد"],
-    "week": ["الأسبوع", "الاسبوع", "الويكاند", "ويكاند", "weekend"], "mois": ["الشهر"],
+    "week": ["الأسبوع", "الاسبوع", "الويكاند", "ويكاند"], "mois": ["الشهر"],
     "ete": ["الصيف"], "hiver": ["الشتاء"], "printemps": ["الربيع"], "automne": ["الخريف"],
 }
 VALUE_WORDS = {  # « offert », « moitié prix »
@@ -251,39 +288,51 @@ ADDITIONS_RE = re.compile(_norm(ADDITIONS_SRC))
 
 
 def check_text(lang: str, text: str, shop: Shop, offer: Offer) -> list[str]:
-    """Problèmes d'un texte généré : fidélité, complétude, alphabet, fautes connues."""
+    """Problèmes d'un texte généré : alphabet, fidélité, complétude, fautes connues.
+
+    Règles d'alphabet : français = lettres latines seulement ; arabe et derja = lettres
+    arabes seulement (chiffres autorisés), y compris pour le nom du commerce.
+    """
     if not (text or "").strip():
         return ["texte vide"]
     pb: list[str] = []
-    body = text.replace(shop.nom, " ")
-    if shop.nom not in text:
+    name_is_arabic = bool(_AR_RE.search(shop.nom))
+
+    # nom du commerce : latin dans le texte français, arabe dans les textes arabe et derja
+    if lang == "fr":
+        if not name_is_arabic and shop.nom.casefold() not in text.casefold():
+            pb.append(f"le nom du commerce « {shop.nom} » doit apparaître tel quel (lettres latines)")
+    elif name_is_arabic and shop.nom not in text:
         pb.append(f"le nom du commerce « {shop.nom} » doit apparaître tel quel")
+
+    # alphabets
+    if lang == "fr":
+        if _AR_RE.search(text):
+            pb.append("aucune lettre arabe n'est permise en français : traduis aussi le nom du "
+                      "commerce, les produits, les unités et les mois")
+    else:
+        latin = sorted(set(re.findall(r"[A-Za-zÀ-ÿ]+", text)))
+        if latin:
+            pb.append("aucune lettre latine n'est permise, même pour le nom du commerce : "
+                      "écris en lettres arabes " + ", ".join(latin))
+        ville_ar = VILLES_AR.get(_norm(shop.ville))
+        if ville_ar and _norm(ville_ar) not in _norm(text):
+            pb.append(f"la ville doit s'écrire « {ville_ar} »")
+    if FOREIGN_SCRIPT.search(text):
+        pb.append("alphabet inattendu (hébreu, cyrillique, etc.)")
 
     # chiffres : ceux de l'offre doivent être là, aucun autre ne doit apparaître
     facts = " ".join(filter(None, [offer.prix_ou_remise, offer.date_debut, offer.date_fin, offer.conditions]))
     expected = _nums(facts)
-    allowed = expected | _nums(" ".join(offer.produits)) | _nums(offer.titre or "")
-    found = _nums(body)
+    allowed = expected | _nums(" ".join(offer.produits)) | _nums(offer.titre or "") | _nums(shop.nom)
+    found = _nums(text)
     if expected - found:
         pb.append(f"chiffres oubliés : {sorted(expected - found)} (garde-les en chiffres)")
     if found - allowed:
         pb.append(f"chiffres inventés : {sorted(found - allowed)}")
 
-    # alphabets
-    if lang in ("ar", "derja"):
-        latin = sorted(set(re.findall(r"[A-Za-zÀ-ÿ]{2,}", body)))
-        if latin:
-            pb.append("mots en lettres latines à écrire en arabe : " + ", ".join(latin))
-        ville_ar = VILLES_AR.get(_norm(shop.ville))
-        if ville_ar and _norm(ville_ar) not in _norm(text):
-            pb.append(f"la ville doit s'écrire « {ville_ar} »")
-    elif re.search(r"[\u0600-\u06FF]", body):
-        pb.append("le texte français ne doit pas contenir de lettres arabes")
-    if FOREIGN_SCRIPT.search(text):
-        pb.append("alphabet inattendu (hébreu, cyrillique, etc.)")
-
     # dates : mois, jours et périodes de l'offre doivent apparaître
-    dates_norm = _norm(" ".join(filter(None, [offer.date_debut, offer.date_fin])))
+    dates_norm = _norm(to_french_months(" ".join(filter(None, [offer.date_debut, offer.date_fin]))))
     table = DATE_WORDS if lang == "fr" else DATE_WORDS_AR
     for key in DATE_WORDS:
         if re.search(rf"\b{key}\b", dates_norm) and not _has(text, table[key]):
