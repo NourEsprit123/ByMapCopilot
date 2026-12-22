@@ -12,6 +12,8 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 from PIL import Image, ImageOps
+import json
+from io import BytesIO
 
 load_dotenv()
 
@@ -74,3 +76,105 @@ def transcribe_image(data: bytes) -> str:
     LAST_USAGE.clear()
     LAST_USAGE.update(js.get("usage") or {})
     return _clean(js["choices"][0]["message"]["content"])
+
+
+def analyze_image(data: bytes) -> dict:
+    """
+    Analyse une image : reconnaissance des produits et lecture du texte.
+    Retourne les informations structurées pour créer une offre.
+    """
+
+    image = Image.open(BytesIO(data)).convert("RGB")
+    image.thumbnail((1500, 1500))
+
+    buffer = BytesIO()
+    image.save(buffer, format="JPEG", quality=85)
+    image_b64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+    api_key = os.getenv("VISION_API_KEY") or os.getenv("LLM_API_KEY")
+    base_url = (
+        os.getenv("VISION_BASE_URL")
+        or os.getenv("LLM_BASE_URL")
+    )
+    model = os.getenv("VISION_MODEL")
+
+    if not model:
+        raise ValueError("VISION_MODEL doit être défini dans le fichier .env")
+
+    if not api_key or not base_url:
+        raise ValueError("Configuration API Vision manquante.")
+
+    prompt = """
+    Tu es un assistant marketing pour les commerçants tunisiens.
+
+    Analyse cette image et prépare une proposition commerciale.
+
+    Identifie :
+    - Le produit, plat ou boisson visible.
+    - Le texte réellement présent dans l'image.
+    - Le prix et la remise uniquement s'ils sont visibles.
+    - Les dates et conditions uniquement si elles sont visibles.
+
+    Génère aussi un titre commercial attractif et une courte description
+    du produit, sans inventer de caractéristiques.
+
+    Retourne uniquement un JSON valide avec ces champs :
+    {
+      "titre": "titre commercial",
+      "produits": ["produit identifié"],
+      "description": "description basée sur l'image",
+      "prix_ou_remise": null,
+      "date_debut": null,
+      "date_fin": null,
+      "conditions": null,
+      "texte_visible": "",
+      "confiance": "high"
+    }
+
+    Règles :
+    - Ne jamais inventer un prix, une remise ou une date.
+    - Ne pas inventer des ingrédients non identifiables.
+    - Si tu ne reconnais pas le produit, indique-le clairement.
+    - Les idées marketing ne sont pas des promotions confirmées.
+    """
+
+    url = base_url.rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url += "/chat/completions"
+
+    response = requests.post(
+        url,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "temperature": 0.2,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_b64}"
+                            },
+                        },
+                    ],
+                }
+            ],
+        },
+        timeout=90,
+    )
+
+    response.raise_for_status()
+    result = response.json()["choices"][0]["message"]["content"]
+
+    # Nettoyage éventuel des balises Markdown JSON
+    result = result.strip()
+    if result.startswith("```"):
+        result = result.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+
+    return json.loads(result)
