@@ -345,33 +345,41 @@ Le script affiche les résultats dans le terminal et produit
 
 ### 7.1. Indicateurs d'évaluation
 
-| Indicateur | Calcul dans l'application |
+| Indicateur | Résultat obtenu |
 |---|---|
-| Exactitude de l'extraction | Comparer les 5 champs `produits`, `prix_ou_remise`, `date_debut`, `date_fin` et `conditions` avec les valeurs attendues du jeu `dataset_photos.jsonl`. Le script mesure les résultats avant puis après les garde-fous. |
-| Valeurs inventées | Compter les prix, dates ou conditions ajoutés par le modèle alors qu'ils ne sont pas présents dans les valeurs attendues. Le nombre est calculé avant et après l'application des garde-fous. |
-| Qualité de la lecture visuelle | Vérifier que les prix et dates attendus sont présents dans la transcription produite par le modèle de vision. La lecture est évaluée sur les 11 images, puis séparément sur les images dégradées. |
-| Temps de lecture/extraction | Calculer la durée moyenne de la lecture de l'image par le modèle de vision et la durée moyenne de l'extraction structurée. |
-| Coût estimé par image | Utiliser les jetons d'entrée et de sortie retournés par le modèle de vision avec `VISION_PRICE_IN` et `VISION_PRICE_OUT`, puis calculer le coût moyen par image. Si ces variables de prix ne sont pas renseignées, le coût est indiqué comme non disponible. |
+| Exactitude de l'extraction | 52/55 champs corrects, soit 95 %, avant et après les garde-fous. |
+| Valeurs inventées | 0 valeur inventée avant les garde-fous et 0 après. |
+| Qualité de la lecture visuelle | 11/11 images : prix et dates attendus lus dans la transcription ; 2/2 images dégradées réussies. |
+| Temps de lecture/extraction | 4,2 s en moyenne pour la lecture ; 3,1 s pour l'extraction. |
+| Coût estimé par image | Non disponible : `VISION_PRICE_IN` et `VISION_PRICE_OUT` ne sont pas renseignées dans `.env`. |
 
 ### 7.2. Résultats expérimentaux
 
-Les résultats ci-dessous proviennent de la sortie photo OCR stockée dans
-`data/audit.jsonl` pour le cas `id=3` du jeu `dataset_photos.jsonl`.
-Cette sortie ne constitue pas une évaluation complète des 11 cas.
+Les résultats ci-dessous ont été obtenus en exécutant
+`python eval/run_eval_photos.py` sur les 11 images du jeu
+`eval/dataset_photos.jsonl`. La sortie détaillée est stockée dans
+`eval/results_photos.json`.
 
 | Métrique | Résultat |
 |---|---|
-| Nombre de sorties photo OCR analysées | 1 |
-| Exactitude de l'extraction | 3/5 champs corrects (60 %) |
-| Valeurs inventées après garde-fous | 0 alerte signalée |
-| Qualité de la lecture visuelle | 1/1 cas : prix attendu trouvé dans la transcription (100 %) |
-| Temps de lecture / extraction | 4,22 s / 1,43 s |
-| Coût moyen par image | Non disponible : jetons et variables de prix absents des sorties stockées |
+| Images évaluées | 11 |
+| Prix et dates attendus lus dans la transcription | 11/11 (100 %) |
+| Champs corrects, extraction brute | 52/55 (95 %) |
+| Champs corrects, après garde-fous | 52/55 (95 %) |
+| Valeurs inventées, avant garde-fous | 0 |
+| Valeurs inventées, après garde-fous | 0 |
+| Images dégradées : prix et dates lus | 2/2 (100 %) |
+| Temps moyen de lecture | 4,2 s |
+| Temps moyen d'extraction | 3,1 s |
+| Jetons de vision par image | 1301 en entrée / 23 en sortie |
+| Coût estimé de la lecture | Non disponible |
 
-**Note :** l'exactitude est calculée avec la même logique que
-`eval/run_eval_photos.py` : `produits`, `prix_ou_remise`, `date_debut`,
-`date_fin` et `conditions`. Pour ce cas, les produits et le prix sont incorrects,
-tandis que les trois champs de date/condition sont corrects.
+**Note :** l'exactitude compare les cinq champs `produits`,
+`prix_ou_remise`, `date_debut`, `date_fin` et `conditions` aux valeurs
+attendues. Sur l'ensemble du jeu, trois champs sont incorrects :
+les produits et le prix du menu pizzeria (`id=3`), ainsi que les produits
+de l'affiche arabe (`id=8`). Le coût ne peut pas être calculé sans les
+variables `VISION_PRICE_IN` et `VISION_PRICE_OUT`.
 
 ---
 
@@ -392,7 +400,7 @@ Le copilote est un outil d'assistance à la rédaction et non un système de pub
 
 ## 9. Usage de l'IA
 
-Des assistants d'intelligence artificielle, notamment ChatGPT, ont été utilisés comme outils d'assistance durant le développement du projet.
+Des assistants d'intelligence artificielle, notamment ChatGPT et Claude, ont été utilisés comme outils d'assistance durant le développement du projet.
 
 Leur utilisation a concerné notamment :
 - L'aide à la conception et à l'amélioration des prompts.

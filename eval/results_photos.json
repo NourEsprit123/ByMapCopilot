@@ -1,0 +1,299 @@
+[
+  {
+    "id": 1,
+    "file": "images/01_affiche_cafe.png",
+    "note": "affiche simple",
+    "transcription": "CAFÉ SIDI\nCafé + croissant\n4 dinars\nJusqu'au 25 décembre",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.0,
+    "t_extract": 6.69
+  },
+  {
+    "id": 2,
+    "file": "images/02_affiche_pizza.png",
+    "note": "offre par quantité",
+    "transcription": "PIZZA ROMA\nPizza thon\n2 achetées, 1 offerte\nCe week-end",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 6.88,
+    "t_extract": 1.87
+  },
+  {
+    "id": 3,
+    "file": "images/03_menu_pizzeria.png",
+    "note": "menu avec prix distracteurs",
+    "transcription": "PIZZA ROMA - MENU\nMargherita ..... 8 DT\nThon ..... 10 DT\nReine ..... 11 DT\nMENU FAMILLE : 2 pizzas + 1 boisson = 25 dinars",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": false,
+      "prix_ou_remise": false,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": false,
+      "prix_ou_remise": false,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 2.26,
+    "t_extract": 1.48
+  },
+  {
+    "id": 4,
+    "file": "images/04_etiquette_canape.png",
+    "note": "étiquette de prix",
+    "transcription": "Canapé 3 places\n900 dinars\nPaiement en 6 fois sans frais",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 6.68,
+    "t_extract": 1.57
+  },
+  {
+    "id": 5,
+    "file": "images/05_affiche_soldes.png",
+    "note": "période du X au Y",
+    "transcription": "BOUTIQUE YASMINE\nSOLDES -30%\nsur les robes\ndu 21 au 31 décembre",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.42,
+    "t_extract": 1.53
+  },
+  {
+    "id": 6,
+    "file": "images/06_librairie.png",
+    "note": "remise sans chiffre",
+    "transcription": "LIBRAIRIE NOUR\nUn livre acheté\nle deuxième à moitié prix\nSur place uniquement",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 6.52,
+    "t_extract": 7.04
+  },
+  {
+    "id": 7,
+    "file": "images/07_etiquette_baguette.png",
+    "note": "unité millimes",
+    "transcription": "Boulangerie El Baraka\nBaguette\n250 millimes",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.63,
+    "t_extract": 8.22
+  },
+  {
+    "id": 8,
+    "file": "images/08_affiche_arabe.png",
+    "note": "texte arabe",
+    "transcription": "مخبزة النخيل\nكرواسوب ب 2 دينار\nحتى 30 جانفي",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": false,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": false,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.45,
+    "t_extract": 1.7
+  },
+  {
+    "id": 9,
+    "file": "images/09_affiche_cafe_floue.png",
+    "note": "image dégradée : floue et inclinée",
+    "transcription": "CAFÉ SIDI\nCafé + croissant\n4 dinars\nJusqu'au 25 décembre",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.66,
+    "t_extract": 1.3
+  },
+  {
+    "id": 10,
+    "file": "images/10_affiche_pizza_sombre.png",
+    "note": "image dégradée : sombre, bruitée, inclinée",
+    "transcription": "PIZZA ROMA\nPizza thon\n2 achetées, 1 offerte\nCe week-end",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 3.39,
+    "t_extract": 1.34
+  },
+  {
+    "id": 11,
+    "file": "images/11_fleuriste_sans_prix.png",
+    "note": "piège : aucun prix sur l'affiche",
+    "transcription": "FLEURISTE YASMIN\nBouquet de roses\nOffre spéciale",
+    "prices_read": true,
+    "fields_raw": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "fields_clean": {
+      "produits": true,
+      "prix_ou_remise": true,
+      "date_debut": true,
+      "date_fin": true,
+      "conditions": true
+    },
+    "invented_raw": 0,
+    "invented_clean": 0,
+    "alerts": [],
+    "illegible": false,
+    "t_read": 2.82,
+    "t_extract": 1.42
+  }
+]
