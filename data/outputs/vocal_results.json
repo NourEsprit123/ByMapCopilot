@@ -1018,5 +1018,39 @@
         },
         "status": "generated",
         "updated_at": "2026-12-23T14:11:55.833350"
+    },
+    {
+        "id": "20261223_151715_875396",
+        "timestamp": "2026-12-23T15:17:15.875396",
+        "input_type": "audio",
+        "transcription_whisper": "Venez à notre boutique de vêtements nul. On a des jeans pour femmes avec une réduction de 20% cette semaine.",
+        "corrected_text": "Venez à notre boutique de vêtements nul. On a des jeans pour femmes avec une réduction de 20% cette semaine.",
+        "offer": {
+            "titre": "Réduction sur les jeans pour femmes",
+            "produits": [
+                "jeans pour femmes"
+            ],
+            "prix_ou_remise": "-20%",
+            "date_debut": "cette semaine",
+            "date_fin": "cette semaine",
+            "conditions": null
+        },
+        "publications": {
+            "fr": "C'est un plaisir de vous retrouver dans votre boutique Nour, à Sidi Bouzid. Profitez d'une réduction de -20% sur nos jeans pour femmes. L'offre est valable cette semaine. Passez nous rendre visite, nous serons ravis de vous accueillir.",
+            "ar": "أهلاً بكافة زبائننا الكرام في متجر نور في سيدي بوزيد! نقدم لكم تخفيضاً بنسبة 20 بالمئة على بنطال الجينز النسائي. يبدأ العرض ابتداءً من هذه السينة. نتشرف بزيارتكم لنا قريباً.",
+            "derja": "مرحبا بيكم في بوتيك نور في سيدي بوزيد! الجينزات للنساء عندنا فيها تخفيض بـ20 بالمائة. العرض يبقى لين هذه الجمعة. عدّاو علينا، نستنّاو فيكم!"
+        },
+        "metadata": {
+            "audio_latency_s": 3.12,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-23T14-16_audio.wav",
+            "extract_latency_s": 1.61,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 22.99,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-23T15:18:07.071380"
     }
 ]

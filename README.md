@@ -410,19 +410,22 @@ Les résultats générés par les modèles sont contrôlés et soumis à une val
 
 ## 10. Captures d'écran
 
-Les captures suivantes illustreront le parcours utilisateur :
+Les captures suivantes présentent le parcours utilisateur réel de l'application :
 
 | Capture | Description |
 |---|---|
-| `screenshots/01-saisie.png` | Interface de saisie du commerce et de l'offre. |
-| `screenshots/02-image.png` | Importation et traitement d'une image. |
-| `screenshots/03-vocal.png` | Transcription d'une note vocale. |
-| `screenshots/04-offre.png` | Offre structurée et informations extraites. |
-| `screenshots/05-guardrails.png` | Alertes et informations à compléter. |
-| `screenshots/06-publications.png` | Publications en français, arabe et derja. |
-| `screenshots/07-validation.png` | Validation finale par le commerçant. |
-
-*Les captures seront ajoutées au dépôt après finalisation de l'interface.*
+| <img src="screenshots/01-saisie.png" alt="Interface de saisie" width="500"> | Saisie du commerce, de l'offre textuelle, de la photo ou de la note vocale. |
+| <img src="screenshots/02-completer-offre.png" alt="Compléter l'offre" width="500"> | Vérification et complétion des champs de l'offre. |
+| <img src="screenshots/03-publication-fr.png" alt="Publication française" width="500"> | Relecture de la publication en français. |
+| <img src="screenshots/04-publication-ar.png" alt="Publication arabe" width="500"> | Relecture de la publication en arabe. |
+| <img src="screenshots/05-publication-derja.png" alt="Publication en derja" width="500"> | Relecture de la publication en derja tunisienne. |
+| <img src="screenshots/06-resultat-visuel.png" alt="Résultat de la reconnaissance visuelle" width="500"> | Résultat de la reconnaissance visuelle et alertes de vérification. |
+| <img src="screenshots/07-publication-fr-photo.png" alt="Publication française depuis une photo" width="500"> | Publication française générée depuis une photo. |
+| <img src="screenshots/08-publication-ar-photo.png" alt="Publication arabe depuis une photo" width="500"> | Publication arabe générée depuis une photo. |
+| <img src="screenshots/09-publication-derja-photo.png" alt="Publication en derja depuis une photo" width="500"> | Publication en derja générée depuis une photo. |
+| <img src="screenshots/10-enregistrement-vocal.png" alt="Enregistrement vocal" width="500"> | Enregistrement et transcription d'une note vocale avec Whisper. |
+| <img src="screenshots/11-publication-fr-vocale.png" alt="Publication française depuis une note vocale" width="500"> | Publication française générée depuis une note vocale. |
+| <img src="screenshots/12-publication-derja-vocale.png" alt="Publication en derja depuis une note vocale" width="500"> | Publication en derja générée depuis une note vocale. |
 
 ---
 
