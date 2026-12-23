@@ -351,7 +351,6 @@ Le script affiche les résultats dans le terminal et produit
 | Valeurs inventées | 0 valeur inventée avant les garde-fous et 0 après. |
 | Qualité de la lecture visuelle | 11/11 images : prix et dates attendus lus dans la transcription ; 2/2 images dégradées réussies. |
 | Temps de lecture/extraction | 4,2 s en moyenne pour la lecture ; 3,1 s pour l'extraction. |
-| Coût estimé par image | Non disponible : `VISION_PRICE_IN` et `VISION_PRICE_OUT` ne sont pas renseignées dans `.env`. |
 
 ### 7.2. Résultats expérimentaux
 
@@ -374,12 +373,7 @@ Les résultats ci-dessous ont été obtenus en exécutant
 | Jetons de vision par image | 1301 en entrée / 23 en sortie |
 
 
-**Note :** l'exactitude compare les cinq champs `produits`,
-`prix_ou_remise`, `date_debut`, `date_fin` et `conditions` aux valeurs
-attendues. Sur l'ensemble du jeu, trois champs sont incorrects :
-les produits et le prix du menu pizzeria (`id=3`), ainsi que les produits
-de l'affiche arabe (`id=8`). Le coût ne peut pas être calculé sans les
-variables `VISION_PRICE_IN` et `VISION_PRICE_OUT`.
+
 
 ---
 
