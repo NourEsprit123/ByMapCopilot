@@ -238,7 +238,7 @@ bymap-copilot/
 - Python 3.10 ou version compatible avec les dépendances.
 - Git.
 - Une clé API pour le fournisseur LLM.
-- Une clé API Groq pour la reconnaissance vocale, si cette fonctionnalité est activée.
+- Une clé API Groq pour la reconnaissance vocale.
 
 ### Étape 1 : Cloner le dépôt
 
@@ -273,26 +273,23 @@ variables optionnelles selon les fonctionnalités que vous utilisez.
 La configuration fournie par défaut utilise Groq pour le LLM :
 
 ```env
-LLM_BASE_URL=https://api.groq.com/openai/v1
-LLM_MODEL=llama-3.3-70b-versatile
+LLM_PROVIDER=openai_compat
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODEL=gemini-3.5-flash-lite
 LLM_API_KEY=
+
+VISION_MODEL=gemini-3.5-flash-lite
+
 
 GROQ_API_KEY=
 
-VISION_MODEL=
-VISION_BASE_URL=
-VISION_API_KEY=
 ```
 
 `LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY` sont obligatoires pour l'extraction
 et la génération de textes. `GROQ_API_KEY` est nécessaire uniquement pour la
 reconnaissance vocale.
 
-Pour la vision, `VISION_MODEL` est obligatoire. `VISION_BASE_URL` et
-`VISION_API_KEY` sont facultatifs : lorsqu'ils ne sont pas définis, le code
-utilise respectivement `LLM_BASE_URL` et `LLM_API_KEY`.
-
-**Important :** les clés API ne doivent jamais être publiées sur GitHub.
+Pour la vision, `VISION_MODEL` est obligatoire.
 
 ### Étape 5 : Lancer l'application
 
@@ -348,13 +345,13 @@ Le script affiche les résultats dans le terminal et produit
 
 ### 7.1. Indicateurs d'évaluation
 
-| Indicateur | Objectif |
+| Indicateur | Calcul dans l'application |
 |---|---|
-| Exactitude de l'extraction | Mesurer les champs correctement extraits. |
-| Valeurs inventées | Identifier les prix, dates ou conditions ajoutés sans justification. |
-| Qualité de la lecture visuelle | Vérifier que les prix et dates attendus sont lus dans la transcription. |
-| Temps de lecture/extraction | Mesurer les temps de chaque étape. |
-| Coût estimé par image | Estimer le coût des appels au modèle de vision. |
+| Exactitude de l'extraction | Comparer les 5 champs `produits`, `prix_ou_remise`, `date_debut`, `date_fin` et `conditions` avec les valeurs attendues du jeu `dataset_photos.jsonl`. Le script mesure les résultats avant puis après les garde-fous. |
+| Valeurs inventées | Compter les prix, dates ou conditions ajoutés par le modèle alors qu'ils ne sont pas présents dans les valeurs attendues. Le nombre est calculé avant et après l'application des garde-fous. |
+| Qualité de la lecture visuelle | Vérifier que les prix et dates attendus sont présents dans la transcription produite par le modèle de vision. La lecture est évaluée sur les 11 images, puis séparément sur les images dégradées. |
+| Temps de lecture/extraction | Calculer la durée moyenne de la lecture de l'image par le modèle de vision et la durée moyenne de l'extraction structurée. |
+| Coût estimé par image | Utiliser les jetons d'entrée et de sortie retournés par le modèle de vision avec `VISION_PRICE_IN` et `VISION_PRICE_OUT`, puis calculer le coût moyen par image. Si ces variables de prix ne sont pas renseignées, le coût est indiqué comme non disponible. |
 
 ### 7.2. Résultats expérimentaux
 
