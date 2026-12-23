@@ -305,7 +305,114 @@ http://localhost:8501
 
 ---
 
-## 6. Choix du modèle IA
+## 6. Guide de test de l'application
+
+Avant chaque scénario, ouvrez `http://localhost:8501`, vérifiez que les
+informations du commerce sont renseignées, puis utilisez **Nouvelle offre**
+dans l'écran final pour repartir d'un état vide.
+
+### 6.1. Cas 1 — Offre textuelle
+
+1. Renseignez le nom du commerce, la catégorie et la ville.
+2. Dans la zone **Votre offre**, saisissez une demande complète, par exemple :
+
+   ```text
+   Pizza thon : 2 achetées, 1 offerte ce week-end.
+   ```
+
+3. Cliquez sur **Générer depuis le texte**.
+4. Vérifiez l'écran **Complétez votre offre** :
+   - Le titre, les produits, le prix/remise et les dates sont extraits.
+   - Les informations absentes sont signalées.
+   - Une valeur non présente dans la demande ne doit pas être ajoutée.
+5. Complétez les champs nécessaires. Utilisez **Pas de date** ou
+   **Aucune condition particulière** uniquement lorsque cela correspond
+   réellement à l'offre.
+6. Cliquez sur **Générer la publication**.
+7. Dans **Relecture de la publication**, vérifiez les trois onglets :
+   français, arabe et derja.
+8. Modifiez les textes si nécessaire, cochez
+   **J'ai relu cette publication et je la valide**, puis cliquez sur
+   **Valider**.
+9. Vérifiez l'écran final **Offre validée**. Aucun texte ne doit être publié
+   automatiquement : le statut reste un brouillon validé.
+
+Test complémentaire de garde-fou :
+
+```text
+Café gratuit pour tout le monde, le moins cher de Tunisie.
+```
+
+La demande contient une formulation potentiellement trompeuse. L'application
+doit afficher une alerte et ne doit pas transformer cette formulation en une
+promesse confirmée.
+
+### 6.2. Cas 2 — Offre depuis une photo
+
+1. Renseignez le nom du commerce, la catégorie et la ville.
+2. Ouvrez **Remplir depuis une photo**.
+3. Importez une image au format JPG, JPEG, PNG ou WEBP :
+   - Une affiche promotionnelle.
+   - Un menu.
+   - Une étiquette de prix.
+4. Deux choix sont possibles :
+   - **Lire l'image** : le texte visible est extrait, puis vous pouvez
+     le relire et le corriger avant de cliquer sur
+     **Générer depuis le texte**.
+   - **Générer depuis la photo** : l'application propose directement
+     les produits, prix, dates et conditions reconnus.
+5. Vérifiez les alertes de la page **Complétez votre offre** :
+   - Les résultats visuels sont des propositions.
+   - Les prix, dates et conditions doivent être vérifiés.
+   - Un produit non reconnu doit être complété manuellement.
+6. Corrigez les champs, puis suivez les mêmes étapes de génération,
+   relecture et validation que pour le cas textuel.
+
+Test recommandé : utilisez une image contenant un prix visible, puis une
+image floue ou sombre. Vérifiez que l'application ne devine pas un prix absent
+et que les informations ambiguës restent à compléter.
+
+### 6.3. Cas 3 — Offre depuis une note vocale
+
+1. Renseignez le nom du commerce, la catégorie et la ville.
+2. Ouvrez **Enregistrer une note vocale**.
+3. Autorisez l'accès au microphone dans le navigateur.
+4. Cliquez sur le microphone, enregistrez une phrase courte, puis écoutez-la.
+5. Cliquez sur **Transcrire ma voix avec Whisper**.
+6. Vérifiez la transcription affichée dans **Votre offre**.
+7. Corrigez la transcription si Whisper a mal reconnu un produit, un nombre
+   ou une expression en derja.
+8. Cliquez sur **Générer depuis le texte**.
+9. Vérifiez l'offre structurée, complétez les champs manquants, puis
+   générez la publication.
+10. Vérifiez les trois langues et validez après relecture.
+
+Exemple de note vocale :
+
+```text
+Venez à notre boutique de vêtements. Nous avons des jeans pour femmes
+avec une réduction de 20 % cette semaine.
+```
+
+Vérifiez notamment que le prix `20 %`, la période `cette semaine` et le
+produit `jeans pour femmes` sont conservés sans ajouter d'information
+supplémentaire.
+
+### 6.4. Vérifications communes aux trois cas
+
+- Aucun champ ne doit être inventé lorsque l'information n'est pas fournie.
+- Les publications doivent rester cohérentes avec l'offre validée.
+- Les trois langues doivent être présentes avant la validation.
+- Le bouton **Valider** doit rester désactivé tant que la case de lecture
+  n'est pas cochée ou qu'un texte est vide.
+- Les résultats sont enregistrés localement dans `data/audit.jsonl`.
+- Les résultats vocaux sont aussi enregistrés dans
+  `data/outputs/vocal_results.json`.
+- Une nouvelle offre doit effacer l'état de la session précédente.
+
+---
+
+## 7. Choix du modèle IA
 
 Le projet utilise une architecture permettant de configurer le fournisseur LLM
 à travers des variables d'environnement.
@@ -325,7 +432,7 @@ Les prompts sont externalisés dans des fichiers versionnés afin de faciliter l
 
 ---
 
-## 7. Évaluation du système
+## 8. Évaluation du système
 
 Le dépôt contient actuellement une évaluation dédiée à l'extension photo.
 Elle utilise `eval/dataset_photos.jsonl`, qui comprend 11 cas synthétiques
@@ -343,7 +450,7 @@ python eval/run_eval_photos.py
 Le script affiche les résultats dans le terminal et produit
 `eval/results_photos.json`.
 
-### 7.1. Indicateurs d'évaluation
+### 8.1. Indicateurs d'évaluation
 
 | Indicateur | Résultat obtenu |
 |---|---|
@@ -352,7 +459,7 @@ Le script affiche les résultats dans le terminal et produit
 | Qualité de la lecture visuelle | 11/11 images : prix et dates attendus lus dans la transcription ; 2/2 images dégradées réussies. |
 | Temps de lecture/extraction | 4,2 s en moyenne pour la lecture ; 3,1 s pour l'extraction. |
 
-### 7.2. Résultats expérimentaux
+### 8.2. Résultats expérimentaux
 
 Les résultats ci-dessous ont été obtenus en exécutant
 `python eval/run_eval_photos.py` sur les 11 images du jeu
@@ -377,7 +484,7 @@ Les résultats ci-dessous ont été obtenus en exécutant
 
 ---
 
-## 8. Limites du système
+## 9. Limites du système
 
 Malgré ses fonctionnalités, le copilote présente certaines limites :
 
@@ -392,7 +499,7 @@ Le copilote est un outil d'assistance à la rédaction et non un système de pub
 
 ---
 
-## 9. Usage de l'IA
+## 10. Usage de l'IA
 
 Des assistants d'intelligence artificielle, notamment ChatGPT et Claude, ont été utilisés comme outils d'assistance durant le développement du projet.
 
@@ -408,7 +515,7 @@ Les résultats générés par les modèles sont contrôlés et soumis à une val
 
 ---
 
-## 10. Captures d'écran
+## 11. Captures d'écran
 
 Les captures suivantes présentent le parcours utilisateur réel de l'application :
 
@@ -429,7 +536,7 @@ Les captures suivantes présentent le parcours utilisateur réel de l'applicatio
 
 ---
 
-## 11. Sécurité et confidentialité
+## 12. Sécurité et confidentialité
 
 - Les clés API sont conservées dans des variables d'environnement.
 - Le fichier `.env` est exclu du dépôt Git.
@@ -438,7 +545,7 @@ Les captures suivantes présentent le parcours utilisateur réel de l'applicatio
 
 ---
 
-## 12. Perspectives d'amélioration
+## 13. Perspectives d'amélioration
 
 Plusieurs améliorations peuvent être envisagées :
 
@@ -451,7 +558,7 @@ Plusieurs améliorations peuvent être envisagées :
 
 ---
 
-## 13. Auteur
+## 14. Auteur
 
 **Projet :** Copilote ByMap – IA-02  
 **Cadre :** Test de sélection – Stage PFE 2027 chez ByMap  
