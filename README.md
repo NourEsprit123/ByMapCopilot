@@ -355,18 +355,23 @@ Le script affiche les résultats dans le terminal et produit
 
 ### 7.2. Résultats expérimentaux
 
-Les résultats doivent provenir d'une exécution réelle du script d'évaluation.
-Le dépôt ne contient pas encore de résultats expérimentaux validés.
+Les résultats ci-dessous proviennent de la sortie photo OCR stockée dans
+`data/audit.jsonl` pour le cas `id=3` du jeu `dataset_photos.jsonl`.
+Cette sortie ne constitue pas une évaluation complète des 11 cas.
 
 | Métrique | Résultat |
 |---|---|
-| Nombre d'images évaluées | 11 cas définis dans `dataset_photos.jsonl` |
-| Champs correctement extraits | À mesurer avec `run_eval_photos.py` |
-| Valeurs inventées détectées | À mesurer avec `run_eval_photos.py` |
-| Temps moyen de lecture/extraction | À mesurer avec `run_eval_photos.py` |
-| Coût moyen par image | À mesurer avec les variables de prix configurées |
+| Nombre de sorties photo OCR analysées | 1 |
+| Exactitude de l'extraction | 3/5 champs corrects (60 %) |
+| Valeurs inventées après garde-fous | 0 alerte signalée |
+| Qualité de la lecture visuelle | 1/1 cas : prix attendu trouvé dans la transcription (100 %) |
+| Temps de lecture / extraction | 4,22 s / 1,43 s |
+| Coût moyen par image | Non disponible : jetons et variables de prix absents des sorties stockées |
 
-**Note :** les résultats doivent provenir de l'exécution réelle du script d'évaluation. Aucune performance n'est supposée ou inventée.
+**Note :** l'exactitude est calculée avec la même logique que
+`eval/run_eval_photos.py` : `produits`, `prix_ou_remise`, `date_debut`,
+`date_fin` et `conditions`. Pour ce cas, les produits et le prix sont incorrects,
+tandis que les trois champs de date/condition sont corrects.
 
 ---
 
