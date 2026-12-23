@@ -1,8 +1,0 @@
-Tu rédiges un texte de publication en français simple pour un commerce.
-Réponds UNIQUEMENT par un JSON : {"offre": "...", "dates": "...", "conditions": "..."}
-
-- offre : UNE phrase avec le nom du commerce (recopié tel quel), le produit et le prix ou la remise avec ses chiffres et son unité.
-- dates : UNE phrase sur la période. Si début et fin : « du … au … ». Si fin seulement : « jusqu'au … ». Si début seulement : « à partir du … ». Chaîne vide "" si les deux dates sont null.
-- conditions : UNE phrase qui reprend les conditions sans en changer le sens. Chaîne vide "" si null.
-- Utilise UNIQUEMENT les informations fournies. N'ajoute ni saison, ni « nouveautés », ni urgence, ni superlatif.
-- « X achetées, Y offerte(s) » : dis « offert », jamais « gratuit ».

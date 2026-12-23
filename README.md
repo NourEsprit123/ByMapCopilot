@@ -72,7 +72,7 @@ Le système intègre un module de reconnaissance vocale basé sur Whisper via l'
 Le commerçant peut décrire oralement son offre. La reconnaissance vocale transforme son enregistrement en texte exploitable par le pipeline de génération.
 
 Le parcours comprend :
-1. Enregistrement ou importation d'un fichier audio.
+1. Enregistrement audio.
 2. Transcription automatique.
 3. Vérification et correction du texte transcrit.
 4. Extraction des informations de l'offre.
@@ -183,10 +183,21 @@ bymap-copilot/
 │   ├── extract_v4.txt
 │   ├── write_v5_fr.txt
 │   ├── write_v5_ar.txt
-│   └── write_v5_derja.txt
+│   ├── write_v5_derja.txt
+│   └── vision_v1.txt
 │
 ├── data/
+│   ├── audit.jsonl              # journal généré automatiquement
 │   └── outputs/
+│       └── vocal_results.json   # historique vocal généré automatiquement
+│
+├── eval/
+│   ├── dataset_photos.jsonl
+│   ├── run_eval_photos.py
+│   └── images/
+│
+├── tests/
+│   └── test_guardrails.py
 │
 ├── .env.example
 ├── .gitignore
@@ -202,6 +213,8 @@ bymap-copilot/
 - `guardrails.py` : contrôle de cohérence et détection des formulations problématiques.
 - `audit.py` : suivi et traçabilité des opérations.
 - `prompts/` : instructions versionnées utilisées par les modèles IA.
+- `eval/` : jeu d'évaluation photo et script de mesure.
+- `tests/` : tests automatisés des garde-fous.
 
 ---
 
@@ -212,7 +225,7 @@ bymap-copilot/
 | Python | Langage principal |
 | Streamlit | Interface web |
 | LLM via API compatible OpenAI | Extraction et génération de textes |
-| Gemini | Modèle LLM utilisé dans la configuration actuelle |
+| Groq / autres fournisseurs compatibles OpenAI | Fournisseurs LLM configurables |
 | Groq Whisper | Reconnaissance vocale |
 | Vision IA / OCR | Analyse des images |
 | JSON | Structuration des offres et traçabilité |
@@ -230,7 +243,7 @@ bymap-copilot/
 ### Étape 1 : Cloner le dépôt
 
 ```bash
-git clone https://github.com/USERNAME/bymap-copilot.git
+git clone https://github.com/NourEsprit123/ByMapCopilot
 cd bymap-copilot
 ```
 
@@ -254,15 +267,15 @@ pip install -r requirements.txt
 
 ### Étape 4 : Configurer les variables d'environnement
 
-Créer un fichier `.env` à partir de `.env.example`.
+Créer un fichier `.env` à partir de `.env.example`, puis compléter les
+variables optionnelles selon les fonctionnalités que vous utilisez.
 
-Exemple de configuration (adapter les noms aux variables réellement utilisées dans les modules) :
+La configuration fournie par défaut utilise Groq pour le LLM :
 
 ```env
-LLM_PROVIDER=openai_compat
-LLM_BASE_URL=
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=llama-3.3-70b-versatile
 LLM_API_KEY=
-LLM_MODEL=gemini-3.5-flash-lite
 
 GROQ_API_KEY=
 
@@ -270,6 +283,14 @@ VISION_MODEL=
 VISION_BASE_URL=
 VISION_API_KEY=
 ```
+
+`LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY` sont obligatoires pour l'extraction
+et la génération de textes. `GROQ_API_KEY` est nécessaire uniquement pour la
+reconnaissance vocale.
+
+Pour la vision, `VISION_MODEL` est obligatoire. `VISION_BASE_URL` et
+`VISION_API_KEY` sont facultatifs : lorsqu'ils ne sont pas définis, le code
+utilise respectivement `LLM_BASE_URL` et `LLM_API_KEY`.
 
 **Important :** les clés API ne doivent jamais être publiées sur GitHub.
 
@@ -289,9 +310,12 @@ http://localhost:8501
 
 ## 6. Choix du modèle IA
 
-Le projet utilise une architecture permettant de configurer le fournisseur LLM à travers des variables d'environnement.
+Le projet utilise une architecture permettant de configurer le fournisseur LLM
+à travers des variables d'environnement.
 
-Dans la configuration actuelle, le modèle utilisé est `gemini-3.5-flash-lite`, via une interface compatible OpenAI.
+Le fichier `.env.example` configure actuellement `llama-3.3-70b-versatile` via
+Groq et une interface compatible OpenAI. Une autre API compatible peut être
+utilisée en adaptant `LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY`.
 
 Ce choix permet de réaliser les tâches suivantes :
 - Extraction des informations commerciales depuis une description.
@@ -306,12 +330,21 @@ Les prompts sont externalisés dans des fichiers versionnés afin de faciliter l
 
 ## 7. Évaluation du système
 
-L'évaluation doit s'appuyer sur un jeu de données synthétiques comprenant :
+Le dépôt contient actuellement une évaluation dédiée à l'extension photo.
+Elle utilise `eval/dataset_photos.jsonl`, qui comprend 11 cas synthétiques
+avec des affiches, menus, étiquettes et images dégradées.
 
-- 20 demandes fictives.
-- 10 commerces fictifs.
-- Plusieurs catégories : café, pizzeria, boutique de vêtements, librairie et autres commerces.
-- Des valeurs attendues pour chaque demande.
+Le script `eval/run_eval_photos.py` compare la transcription visuelle,
+l'extraction structurée et les garde-fous aux valeurs attendues.
+
+L'exécution se fait depuis la racine du projet :
+
+```bash
+python eval/run_eval_photos.py
+```
+
+Le script affiche les résultats dans le terminal et produit
+`eval/results_photos.json`.
 
 ### 7.1. Indicateurs d'évaluation
 
@@ -319,23 +352,22 @@ L'évaluation doit s'appuyer sur un jeu de données synthétiques comprenant :
 |---|---|
 | Exactitude de l'extraction | Mesurer les champs correctement extraits. |
 | Valeurs inventées | Identifier les prix, dates ou conditions ajoutés sans justification. |
-| Détection des formulations trompeuses | Évaluer les alertes pertinentes. |
-| Temps de réponse moyen | Mesurer le temps nécessaire à la génération d'une offre. |
-| Coût estimé par offre | Estimer le coût des appels aux modèles IA. |
+| Qualité de la lecture visuelle | Vérifier que les prix et dates attendus sont lus dans la transcription. |
+| Temps de lecture/extraction | Mesurer les temps de chaque étape. |
+| Coût estimé par image | Estimer le coût des appels au modèle de vision. |
 
 ### 7.2. Résultats expérimentaux
 
-Les résultats seront renseignés après l'exécution des 20 scénarios de test.
+Les résultats doivent provenir d'une exécution réelle du script d'évaluation.
+Le dépôt ne contient pas encore de résultats expérimentaux validés.
 
 | Métrique | Résultat |
 |---|---|
-| Nombre de demandes testées | 20 |
-| Nombre de commerces fictifs | 10 |
-| Champs correctement extraits | À mesurer |
-| Valeurs inventées détectées | À mesurer |
-| Formulations trompeuses détectées | À mesurer |
-| Temps moyen de réponse | À mesurer |
-| Coût moyen par offre | À mesurer |
+| Nombre d'images évaluées | 11 cas définis dans `dataset_photos.jsonl` |
+| Champs correctement extraits | À mesurer avec `run_eval_photos.py` |
+| Valeurs inventées détectées | À mesurer avec `run_eval_photos.py` |
+| Temps moyen de lecture/extraction | À mesurer avec `run_eval_photos.py` |
+| Coût moyen par image | À mesurer avec les variables de prix configurées |
 
 **Note :** les résultats doivent provenir de l'exécution réelle du script d'évaluation. Aucune performance n'est supposée ou inventée.
 

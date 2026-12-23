@@ -967,5 +967,56 @@
             "filename": "2026-12-23T11-16_audio.wav"
         },
         "status": "transcribed"
+    },
+    {
+        "id": "20261223_141044_027542",
+        "timestamp": "2026-12-23T14:10:44.027542",
+        "input_type": "audio",
+        "transcription_whisper": "Takk fyrir út hún bílum ég á fæssig þínum þeirra líin 1 og 3 dísabur.",
+        "corrected_text": "Takk fyrir út hún bílum ég á fæssig þínum þeirra líin 1 og 3 dísabur.",
+        "offer": null,
+        "publications": null,
+        "metadata": {
+            "audio_latency_s": 3.56,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-23T13-10_audio.wav"
+        },
+        "status": "transcribed"
+    },
+    {
+        "id": "20261223_141127_765655",
+        "timestamp": "2026-12-23T14:11:27.765655",
+        "input_type": "audio",
+        "transcription_whisper": "Le café plus croissant à 25 dinars jusqu'au 31 décembre.",
+        "corrected_text": "Le café plus croissant à 25 dinars jusqu'au 31 décembre.",
+        "offer": {
+            "titre": "Café plus croissant",
+            "produits": [
+                "Le café",
+                "croissant"
+            ],
+            "prix_ou_remise": "25 dinars",
+            "date_debut": null,
+            "date_fin": "31 décembre",
+            "conditions": null
+        },
+        "publications": {
+            "fr": "Bonjour à tous nos fidèles clients du Café Sidi ! Profitez de notre formule comprenant le café et un croissant pour 25 dinars. L'offre est valable jusqu'au 31 décembre. Passez nous voir en boutique.",
+            "ar": "نرحب بكم في كافيه سيدي في نابل! القهوة والكرواسون متوفرة بسعر 25 دينارا. العرض ساري حتى 31 ديسمبر. يسعدنا استقبالكم في محلنا.",
+            "derja": "مرحبا بيكم في كافي سيدي في نابل! القهوة والكرواسون بـ25 دينار. العرض يبقى لين 31 ديسمبر. عدّاو علينا، نستنّاو فيكم!"
+        },
+        "metadata": {
+            "audio_latency_s": 3.24,
+            "model": "whisper-1",
+            "provider": "openai",
+            "filename": "2026-12-23T13-11_audio.wav",
+            "extract_latency_s": 3.57,
+            "llm_model": "gemini-3.5-flash-lite",
+            "write_latency_s": 11.32,
+            "llm_provider": "openai_compat"
+        },
+        "status": "generated",
+        "updated_at": "2026-12-23T14:11:55.833350"
     }
 ]
