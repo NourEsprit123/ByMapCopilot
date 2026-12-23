@@ -20,6 +20,15 @@ VILLES_AR = {
     "tozeur": "توزر", "kebili": "قبلي", "djerba": "جربة",
 }
 
+
+
+GOUVERNORATS = [
+    "Ariana", "Béja", "Ben Arous", "Bizerte", "Gabès", "Gafsa", "Jendouba", "Kairouan",
+    "Kasserine", "Kébili", "Le Kef", "Mahdia", "La Manouba", "Médenine", "Monastir",
+    "Nabeul", "Sfax", "Sidi Bouzid", "Siliana", "Sousse", "Tataouine", "Tozeur",
+    "Tunis", "Zaghouan",
+]
+
 # Fautes déjà observées dans les textes générés (à enrichir pendant l'évaluation).
 BAD_FORMS = [
     "بسيدي سيدي", "سيدي بسيدي", "بزيْد", "مارغريترا", "بيتزا تونس",

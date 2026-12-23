@@ -143,4 +143,7 @@ check("nom arabe : « janvier » exigé en français", any("janvier" in x for x 
 check("nom arabe : français avec arabe refusé",
       any("arabe" in x for x in g.check_text("fr", "Le كرواسون est à 2 دينار jusqu'au 30 جانفي", shop2, offer2)))
 
+
+check("24 gouvernorats, tous avec un nom arabe",
+      len(g.GOUVERNORATS) == 24 and all(g._norm(v) in g.VILLES_AR for v in g.GOUVERNORATS))
 print(f"\n{ok}/{total} tests réussis")

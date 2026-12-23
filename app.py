@@ -54,8 +54,8 @@ def reset():
 
 def run_meta(**latencies: float) -> dict:
     return {
-        "model": os.getenv("LLM_MODEL", "mock"),
-        "provider": os.getenv("LLM_PROVIDER", "mock"),
+        "model": os.getenv("LLM_MODEL", "non configuré"),
+        "provider": "openai_compat",
         "prompts": {
             "extract": getattr(llm, "EXTRACT_PROMPT", "?"),
             "write": getattr(llm, "WRITE_PROMPT", "?"),
@@ -306,9 +306,16 @@ if S["etape"] == "saisie":
         ),
     )
 
-    ville = st.text_input(
-        "Ville",
-        value=S.get("ville", "Sidi Bouzid"),
+    ville_default = S.get("ville", "Sidi Bouzid")
+
+    ville = st.selectbox(
+        "Ville (gouvernorat)",
+        guardrails.GOUVERNORATS,
+        index=(
+            guardrails.GOUVERNORATS.index(ville_default)
+            if ville_default in guardrails.GOUVERNORATS
+            else guardrails.GOUVERNORATS.index("Sidi Bouzid")
+        ),
     )
 
     # --------------------------------------------------------
@@ -666,7 +673,7 @@ if S["etape"] == "saisie":
                 offer=offer.model_dump(),
                 metadata={
                     "extract_latency_s": round(latency, 2),
-                    "llm_model": os.getenv("LLM_MODEL", "mock"),
+                    "llm_model": os.getenv("LLM_MODEL", "non configuré"),
                 },
                 status="extracted",
             )
@@ -1027,8 +1034,8 @@ elif S["etape"] == "completer":
                 texts=texts.model_dump(),
                 metadata={
                     "write_latency_s": round(latency, 2),
-                    "llm_model": os.getenv("LLM_MODEL", "mock"),
-                    "llm_provider": os.getenv("LLM_PROVIDER", "mock"),
+                    "llm_model": os.getenv("LLM_MODEL", "non configuré"),
+                    "llm_provider": "openai_compat",
                 },
                 status="generated",
             )

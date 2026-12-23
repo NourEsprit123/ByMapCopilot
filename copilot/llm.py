@@ -1,4 +1,4 @@
-"""Appel au LLM. Mode 'mock' pour développer sans clé, 'openai_compat' pour de vrai."""
+"""Appel au LLM via une API compatible OpenAI."""
 import json
 import os
 import re
@@ -16,10 +16,6 @@ load_dotenv()
 PROMPTS_DIR = Path(__file__).parent.parent / "prompts"
 EXTRACT_PROMPT = "extract_v4.txt"
 WRITE_PROMPT = "write_v5"  # préfixe : write_v5_fr.txt, write_v5_ar.txt, write_v5_derja.txt
-
-
-def _is_mock() -> bool:
-    return os.getenv("LLM_PROVIDER", "mock") == "mock"
 
 
 def _load_prompt(name: str) -> str:
@@ -78,15 +74,6 @@ def _coerce_offer(data: dict) -> Offer:
 
 def extract_offer(shop: Shop, request_text: str) -> Offer:
     """Texte libre -> Offer validée par Pydantic."""
-    if _is_mock():
-        return Offer(
-            titre="Offre pizza thon",
-            produits=["pizza thon"],
-            prix_ou_remise="2 achetées = 1 offerte",
-            date_debut=None,
-            date_fin="ce week-end",
-            conditions=None,
-        )
     user = f"Commerce : {shop.model_dump_json()}\nDemande : {request_text}"
     for attempt in range(3):  # relances si le JSON est invalide
         try:
@@ -145,12 +132,6 @@ def _write_one(lang: str, shop: Shop, offer: Offer, feedback: list[str] | None =
 
 def write_texts(shop: Shop, offer: Offer) -> tuple[Texts, dict[str, list[str]]]:
     """Offre -> textes FR / AR / derja (une langue par appel) + problèmes restants."""
-    if _is_mock():
-        return Texts(
-            fr=f"{shop.nom} : {offer.titre} !",
-            ar=f"{shop.nom}: عرض خاص!",
-            derja=f"{shop.nom}: عرض يجنن!",
-        ), {}
     out, problems = {}, {}
     for lang in ("fr", "ar", "derja"):
         feedback, text, pb = None, "", []

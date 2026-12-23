@@ -23,10 +23,6 @@ MAX_SIDE = 1500          # pixels : réduit le temps et le coût sans perdre la 
 LAST_USAGE: dict = {}    # jetons de la dernière requête (pour l'évaluation du coût)
 
 
-def _is_mock() -> bool:
-    return os.getenv("LLM_PROVIDER", "mock") == "mock"
-
-
 def prepare_image(data: bytes) -> bytes:
     """Redresse (EXIF des photos de téléphone), réduit et convertit en JPEG."""
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
@@ -45,9 +41,6 @@ def _clean(text: str) -> str:
 
 def transcribe_image(data: bytes) -> str:
     """Image -> texte visible, tel qu'écrit. Lève une erreur claire si la config est incomplète."""
-    if _is_mock():
-        return "Pizza Roma\nPizza thon : 2 achetées, 1 offerte\nCe week-end"
-
     model = os.environ.get("VISION_MODEL")
     if not model:
         raise RuntimeError("VISION_MODEL manquant dans .env (modèle capable de lire les images)")
