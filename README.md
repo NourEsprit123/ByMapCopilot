@@ -372,7 +372,7 @@ Les résultats ci-dessous ont été obtenus en exécutant
 | Temps moyen de lecture | 4,2 s |
 | Temps moyen d'extraction | 3,1 s |
 | Jetons de vision par image | 1301 en entrée / 23 en sortie |
-| Coût estimé de la lecture | Non disponible |
+
 
 **Note :** l'exactitude compare les cinq champs `produits`,
 `prix_ou_remise`, `date_debut`, `date_fin` et `conditions` aux valeurs
